@@ -77,6 +77,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 69 | [69-kalkulator-modal-kerja-pencairan](69-kalkulator-modal-kerja-pencairan/) | Web | Node.js + Express | Calculate working capital tied by marketplace payout delays: minimum cash, safe volume, and payout delay scenarios |
 | 70 | [70-kalkulator-biaya-gudang](70-kalkulator-biaya-gudang/) | CLI | Go | Calculate warehouse cost per month, per order, and per unit, check space capacity, and compare with 3PL fulfillment |
 | 71 | [71-kalkulator-biaya-pencairan-saldo](71-kalkulator-biaya-pencairan-saldo/) | CLI | Python | Calculate marketplace withdrawal fees, minimum amount per withdrawal, and schedule comparison |
+| 72 | [72-pelacak-piutang-grosir](72-pelacak-piutang-grosir/) | Extension | Manifest V3 | Track wholesale reseller invoices with aging, overdue, allowance, DSO, and reminder letter |
 
 ## Checks
 
