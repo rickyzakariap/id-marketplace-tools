@@ -78,6 +78,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 70 | [70-kalkulator-biaya-gudang](70-kalkulator-biaya-gudang/) | CLI | Go | Calculate warehouse cost per month, per order, and per unit, check space capacity, and compare with 3PL fulfillment |
 | 71 | [71-kalkulator-biaya-pencairan-saldo](71-kalkulator-biaya-pencairan-saldo/) | CLI | Python | Calculate marketplace withdrawal fees, minimum amount per withdrawal, and schedule comparison |
 | 72 | [72-pelacak-piutang-grosir](72-pelacak-piutang-grosir/) | Extension | Manifest V3 | Track wholesale reseller invoices with aging, overdue, allowance, DSO, and reminder letter |
+| 73 | [73-pemeriksa-biaya-garansi](73-pemeriksa-biaya-garansi/) | Web | Node.js + Express | Calculate warranty claim cost per unit, reserve target, reserve gap, max claim rate at target margin, and claim rate scenarios |
 
 ## Checks
 
