@@ -79,6 +79,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 71 | [71-kalkulator-biaya-pencairan-saldo](71-kalkulator-biaya-pencairan-saldo/) | CLI | Python | Calculate marketplace withdrawal fees, minimum amount per withdrawal, and schedule comparison |
 | 72 | [72-pelacak-piutang-grosir](72-pelacak-piutang-grosir/) | Extension | Manifest V3 | Track wholesale reseller invoices with aging, overdue, allowance, DSO, and reminder letter |
 | 73 | [73-pemeriksa-biaya-garansi](73-pemeriksa-biaya-garansi/) | Web | Node.js + Express | Calculate warranty claim cost per unit, reserve target, reserve gap, max claim rate at target margin, and claim rate scenarios |
+| 74 | [74-kalkulator-titik-pesan-ulang](74-kalkulator-titik-pesan-ulang/) | CLI | Go | Calculate safety stock, reorder point, order quantity, and inventory cost from demand variability and lead time |
 
 ## Checks
 
