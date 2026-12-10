@@ -929,7 +929,14 @@ tr:last-child td { border-bottom: 0; }
       input.maxLength = 40;
       input.setAttribute('aria-label', 'SKU varian');
     } else {
-      input.setAttribute('aria-label', field);
+      var labels = {
+        price: 'Harga jual',
+        unit_cost: 'HPP per unit',
+        units_sold: 'Unit terjual',
+        return_rate_pct: 'Tingkat retur',
+        return_cost: 'Biaya retur per unit'
+      };
+      input.setAttribute('aria-label', labels[field] || field);
     }
     return input;
   }
