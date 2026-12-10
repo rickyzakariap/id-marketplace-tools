@@ -82,6 +82,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 74 | [74-kalkulator-titik-pesan-ulang](74-kalkulator-titik-pesan-ulang/) | CLI | Go | Calculate safety stock, reorder point, order quantity, and inventory cost from demand variability and lead time |
 | 75 | [75-pemeriksa-selisih-stok-opname](75-pemeriksa-selisih-stok-opname/) | CLI | Python | Calculate stock opname variance, loss value, shrinkage rate, annual projection, and units to recover |
 | 76 | [76-penggabung-ekspor-pesanan](76-penggabung-ekspor-pesanan/) | Extension | Manifest V3 | Merge marketplace order exports, drop duplicates, and check payout differences |
+| 77 | [77-pemeriksa-margin-varian](77-pemeriksa-margin-varian/) | Web | Node.js + Express | Audit per-variant margin after platform fees, HPP, packaging, returns, and allocated ads, with break-even price, target price, and price scenarios |
 
 ## Checks
 

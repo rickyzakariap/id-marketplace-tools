@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pemeriksa Margin Varian</title>
+<script>
+  try {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Inter:wght@300..700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink-rgb: 23, 24, 26;
+
+  --bg: #ffffff;
+  --surface: #f7f7f6;
+  --surface-2: #f1f1f0;
+  --surface-3: #ecebe7;
+  --elev: #ffffff;
+
+  --ink: #17181a;
+  --ink-2: #3c3b37;
+  --ink-3: #5c5b56;
+  --ink-4: #6f6e68;
+  --ink-5: #85847e;
+
+  --wash: rgba(23, 24, 26, 0.06);
+  --wash-hover: rgba(23, 24, 26, 0.09);
+  --rule: rgba(23, 24, 26, 0.16);
+  --line: rgba(23, 24, 26, 0.08);
+
+  --signal: #2231dd;
+  --ember: #b8431c;
+  --ok: #15803d;
+  --on-slab: #ffffff;
+  --slab: var(--ink);
+
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+
+  --font-head: "Google Sans", var(--font-ui);
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.3, 1.12, 0.4, 1);
+}
+
+html[data-theme="dark"] {
+  --ink-rgb: 255, 255, 255;
+
+  --bg: #000000;
+  --surface: #0f0f0f;
+  --surface-2: #181818;
+  --surface-3: #202020;
+  --elev: #202020;
+
+  --ink: #ffffff;
+  --ink-2: #b4b4b4;
+  --ink-3: #9a9a9a;
+  --ink-4: #828282;
+  --ink-5: #6b6b6b;
+
+  --wash: rgba(255, 255, 255, 0.06);
+  --wash-hover: rgba(255, 255, 255, 0.1);
+  --rule: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.08);
+
+  --signal: #3aa9ff;
+  --ember: #ff7a4d;
+  --ok: #34d17a;
+  --on-slab: #000000;
+  --slab: var(--ink);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.55;
+  padding: 28px 20px 64px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 1180px; margin: 0 auto; }
+
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.brand { display: flex; gap: 16px; align-items: flex-start; }
+
+.mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background: var(--slab);
+  color: var(--on-slab);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  flex: none;
+}
+
+.eyebrow {
+  color: var(--ink-4);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+h1 {
+  font-family: var(--font-head);
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  color: var(--ink-3);
+  max-width: 760px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+.theme {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--ink-2);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 140ms var(--ease-pop), transform 140ms var(--ease-pop);
+}
+.theme:hover { background: var(--wash-hover); transform: scale(1.04); }
+.theme:active { transform: scale(0.96); }
+.theme svg { width: 17px; height: 17px; }
+.theme .moon { display: none; }
+html[data-theme="dark"] .theme .sun { display: none; }
+html[data-theme="dark"] .theme .moon { display: block; }
+
+.card {
+  background: var(--wash);
+  border-radius: 28px;
+  padding: 24px;
+  animation: rise 0.62s var(--ease-out) both;
+}
+.card + .card { margin-top: 18px; }
+.card.raised {
+  background:
+    radial-gradient(58% 52% at 18% 24%, rgba(var(--ink-rgb), 0.085), transparent 62%),
+    radial-gradient(66% 50% at 54% 88%, rgba(var(--ink-rgb), 0.075), transparent 64%),
+    var(--wash);
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 18px;
+  align-items: start;
+  margin-bottom: 18px;
+}
+.intro p { color: var(--ink-2); font-size: 14px; margin-top: 8px; }
+.intro strong { color: var(--ink); font-weight: 500; }
+.intro-note {
+  background: var(--surface-2);
+  border-radius: 20px;
+  padding: 16px;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.intro-note strong { color: var(--ink); font-weight: 500; }
+.formula {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin-top: 10px;
+  color: var(--ink-2);
+  overflow-x: auto;
+}
+.scope-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.scope-chip {
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+.scope-chip.in { color: var(--ok); }
+.scope-chip.out { color: var(--ember); }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+h2 {
+  font-family: var(--font-head);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+h3 {
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin-top: 18px;
+}
+.sub { color: var(--ink-4); font-size: 13px; margin-top: 4px; }
+.muted { color: var(--ink-4); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field-row { margin-top: 12px; }
+
+label {
+  color: var(--ink-4);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+input, select {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  padding: 9px 11px;
+  outline: none;
+}
+input:focus, select:focus {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px rgba(var(--ink-rgb), 0.35);
+}
+.hint { color: var(--ink-5); font-size: 12px; line-height: 1.45; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms var(--ease-pop), color 140ms var(--ease-pop),
+    transform 140ms var(--ease-pop);
+}
+.chip:hover { background: var(--wash-hover); }
+.chip:active { transform: scale(0.96); }
+.chip.active { background: var(--slab); color: var(--on-slab); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.btn {
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 140ms var(--ease-pop), background 140ms var(--ease-pop);
+}
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:focus-visible, .theme:focus-visible, .chip:focus-visible,
+.row-remove:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px rgba(var(--ink-rgb), 0.35);
+}
+.btn.primary { background: var(--slab); color: var(--on-slab); }
+.btn.ghost { background: var(--surface-2); color: var(--ink-2); }
+.btn.ghost:hover { background: var(--wash-hover); }
+.btn.small { padding: 7px 12px; font-size: 13px; }
+
+.verdict {
+  border-radius: 20px;
+  padding: 16px 18px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--ink-4);
+}
+.verdict.ok { border-left-color: var(--ok); }
+.verdict.signal { border-left-color: var(--signal); }
+.verdict.ember { border-left-color: var(--ember); }
+.verdict.muted { border-left-color: var(--ink-4); }
+.verdict-label {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.verdict-note { color: var(--ink-3); font-size: 13.5px; margin-top: 6px; }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.stat {
+  background: var(--surface-2);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+.stat .k { color: var(--ink-4); font-size: 12px; }
+.stat .v {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  margin-top: 3px;
+  word-break: break-word;
+}
+.stat .v.good { color: var(--ok); }
+.stat .v.bad { color: var(--ember); }
+.stat .v.warn { color: var(--signal); }
+.stat .v.muted { color: var(--ink-4); }
+
+.mini { margin-top: 14px; }
+.mini-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.mini-row:last-child { border-bottom: 0; }
+.mini-row .k { color: var(--ink-4); }
+.mini-row .v {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  text-align: right;
+}
+
+.table-card { margin-top: 18px; }
+.table-wrap { overflow-x: auto; margin-top: 10px; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th {
+  text-align: left;
+  color: var(--ink-4);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+td {
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  white-space: nowrap;
+}
+td.num, th.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+td.good { color: var(--ok); }
+td.bad { color: var(--ember); }
+td.warn { color: var(--signal); }
+tr:last-child td { border-bottom: 0; }
+
+.variant-table td { vertical-align: middle; }
+.variant-table th, .variant-table td { padding: 6px 4px; }
+.variant-table input {
+  min-width: 76px;
+  padding: 7px 8px;
+  font-size: 13px;
+}
+.variant-table input.wide { min-width: 150px; }
+.variant-table input.narrow { min-width: 64px; }
+.variant-table .row-remove {
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  transition: background 140ms var(--ease-pop), transform 140ms var(--ease-pop);
+}
+.variant-table .row-remove:hover { background: var(--wash-hover); color: var(--ember); }
+.variant-table .row-remove:active { transform: scale(0.92); }
+
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 12px;
+  background: var(--surface-3);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.badge.good { color: var(--ok); }
+.badge.bad { color: var(--ember); }
+.badge.warn { color: var(--signal); }
+
+.list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.list-item {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--ink-4);
+  margin-top: 7px;
+  flex: none;
+}
+.dot.ok { background: var(--ok); }
+.dot.warn { background: var(--signal); }
+.dot.bad { background: var(--ember); }
+
+.footer {
+  color: var(--ink-5);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 24px;
+  max-width: 900px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--slab);
+  color: var(--on-slab);
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--ease-pop), transform 160ms var(--ease-pop);
+  z-index: 20;
+  max-width: calc(100vw - 32px);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 980px) {
+  .intro, .layout { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 620px) {
+  body { padding: 20px 14px 48px; }
+  .grid-2, .grid-3, .stats { grid-template-columns: 1fr; }
+  header { align-items: flex-start; }
+  .brand { flex: 1; min-width: 0; flex-direction: column; gap: 10px; }
+  .brand > div:last-child { width: 100%; }
+  .mark { width: 38px; height: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark">77</div>
+      <div>
+        <div class="eyebrow">Tool 77</div>
+        <h1>Pemeriksa Margin Varian</h1>
+        <p class="lede">Satu listing sering berisi beberapa ukuran atau warna dengan harga dan
+          HPP berbeda. Tool ini menghitung laba dan margin setiap varian setelah komisi,
+          HPP, kemasan, retur, dan iklan, lalu menandai varian yang menahan margin.</p>
+      </div>
+    </div>
+    <button class="theme" id="theme-btn" type="button" aria-label="Ganti tema">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+      </svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <section class="card intro">
+    <div>
+      <h2>Laba gabungan bisa menutupi varian yang rugi</h2>
+      <p>Satu varian bisa terlihat laris karena harganya tinggi, padahal HPP dan retur
+        membuatnya rugi. Setelah semua biaya dibebankan, tool ini menunjukkan
+        <strong>laba per varian</strong>, <strong>margin</strong>,
+        <strong>harga impas</strong>, dan <strong>harga target</strong> untuk setiap SKU.
+        Iklan dibagi menurut porsi omzet supaya perbandingan tetap adil.</p>
+      <div class="formula">laba varian = omzet - komisi - HPP - kemasan - retur - iklan</div>
+      <div class="scope-grid">
+        <span class="scope-chip in">Masuk: harga dan HPP per varian</span>
+        <span class="scope-chip in">Masuk: retur dan biaya retur</span>
+        <span class="scope-chip in">Masuk: alokasi iklan per omzet</span>
+        <span class="scope-chip out">Di luar: pajak dan biaya gudang</span>
+        <span class="scope-chip out">Di luar: gaji tetap</span>
+      </div>
+    </div>
+    <div class="intro-note">
+      <strong>Baca margin, bukan hanya laba rupiah.</strong> Varian dengan laba besar bisa
+      tetap tipis marginnya, dan varian dengan volume kecil bisa merugi. Tool menampilkan
+      keduanya supaya keputusan harga tidak hanya mengejar omzet.
+    </div>
+  </section>
+
+  <div class="layout">
+    <main>
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>Data listing dan varian</h2>
+            <p class="sub">Isi angka bulanan yang benar-benar Anda alami, bukan target.</p>
+          </div>
+          <span class="badge">Estimasi</span>
+        </div>
+
+        <form id="form" novalidate>
+          <div class="field">
+            <label for="product_label">Nama produk (opsional)</label>
+            <input id="product_label" name="product_label" type="text" maxlength="120"
+              placeholder="Contoh: Kaos polos katun 30s">
+          </div>
+
+          <h3>Biaya listing</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="platform_fee_pct">Komisi platform (%)</label>
+              <input id="platform_fee_pct" name="platform_fee_pct" type="number" min="0"
+                max="40" step="0.1" inputmode="decimal" required>
+              <span class="hint">Komisi dan biaya transaksi dari omzet.</span>
+            </div>
+            <div class="field">
+              <label for="packaging_cost_per_unit">Biaya kemasan per unit (Rp)</label>
+              <input id="packaging_cost_per_unit" name="packaging_cost_per_unit"
+                type="number" min="0" step="1" inputmode="numeric" required>
+              <span class="hint">Sama untuk semua varian dalam listing ini.</span>
+            </div>
+            <div class="field">
+              <label for="ad_spend_per_month">Anggaran iklan per bulan (Rp)</label>
+              <input id="ad_spend_per_month" name="ad_spend_per_month" type="number" min="0"
+                step="1" inputmode="numeric" required>
+              <span class="hint">Dibagi menurut porsi omzet tiap varian.</span>
+            </div>
+            <div class="field">
+              <label for="target_margin_pct">Target margin (%)</label>
+              <input id="target_margin_pct" name="target_margin_pct" type="number" min="0"
+                max="90" step="0.1" inputmode="decimal" required>
+              <span class="hint">Margin bersih terhadap omzet setelah semua biaya.</span>
+            </div>
+          </div>
+
+          <h3>Varian produk</h3>
+          <div class="table-wrap">
+            <table class="variant-table">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Nama varian</th>
+                  <th class="num">Harga (Rp)</th>
+                  <th class="num">HPP (Rp)</th>
+                  <th class="num">Unit terjual</th>
+                  <th class="num">Retur (%)</th>
+                  <th class="num">Biaya retur (Rp)</th>
+                  <th><span class="muted">Hapus</span></th>
+                </tr>
+              </thead>
+              <tbody id="variant-rows"></tbody>
+            </table>
+          </div>
+          <div class="actions">
+            <button class="btn ghost small" id="add-variant" type="button">Tambah varian</button>
+          </div>
+          <p class="hint" id="variant-note">Minimal satu varian. Maksimal 30 varian.</p>
+
+          <div class="actions">
+            <button class="btn primary" id="analyze-btn" type="submit">Hitung margin</button>
+            <button class="btn ghost" id="example-btn" type="button">Muat contoh</button>
+            <button class="btn ghost" id="csv-btn" type="button" disabled>Unduh CSV</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <aside>
+      <section class="card raised">
+        <div class="verdict muted" id="verdict" aria-live="polite">
+          <div class="verdict-label" id="verdict-label">Belum dihitung</div>
+          <div class="verdict-note" id="verdict-note">Isi data lalu tekan Hitung margin.</div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="k">Laba gabungan per bulan</div>
+            <div class="v" id="stat-profit">Rp 0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Margin gabungan</div>
+            <div class="v" id="stat-margin">0%</div>
+          </div>
+          <div class="stat">
+            <div class="k">Varian rugi</div>
+            <div class="v" id="stat-loss">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Potensi tambahan laba</div>
+            <div class="v" id="stat-uplift">Rp 0</div>
+          </div>
+        </div>
+
+        <div class="mini">
+          <div class="mini-row">
+            <span class="k">Omzet per bulan</span>
+            <span class="v" id="mini-revenue">Rp 0</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Komisi platform</span>
+            <span class="v" id="mini-fee">Rp 0</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">HPP</span>
+            <span class="v" id="mini-product">Rp 0</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Kemasan</span>
+            <span class="v" id="mini-packaging">Rp 0</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Biaya retur</span>
+            <span class="v" id="mini-return">Rp 0</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Anggaran iklan</span>
+            <span class="v" id="mini-ad">Rp 0</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Varian di bawah target</span>
+            <span class="v" id="mini-below">0</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Varian sehat</span>
+            <span class="v" id="mini-healthy">0</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Arti status varian</h2>
+        <div class="list">
+          <div class="list-item"><span class="dot ok"></span>
+            <span><strong>Sehat.</strong> Margin varian sudah mencapai target atau lebih.</span></div>
+          <div class="list-item"><span class="dot warn"></span>
+            <span><strong>Di bawah target.</strong> Masih untung, tetapi margin belum mencapai
+              target yang dipilih.</span></div>
+          <div class="list-item"><span class="dot bad"></span>
+            <span><strong>Rugi.</strong> Laba varian negatif setelah semua biaya. Harga impas
+              ada di atas harga sekarang.</span></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card">
+    <h2>Rekomendasi</h2>
+    <p class="sub">Angka yang bisa langsung dipakai untuk meninjau harga dan biaya.</p>
+    <div class="list" id="recommendations"></div>
+  </section>
+
+  <section class="card" id="warnings-card" hidden>
+    <h2>Peringatan</h2>
+    <p class="sub">Hal yang perlu dicek sebelum menambah volume atau anggaran iklan.</p>
+    <div class="list" id="warnings"></div>
+  </section>
+
+  <section class="card table-card">
+    <div class="section-head">
+      <div>
+        <h2>Laba per varian</h2>
+        <p class="sub">Semua angka per bulan pada volume dan retur yang diisi.</p>
+      </div>
+      <button class="btn ghost small" id="csv-btn-2" type="button" disabled>Unduh CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Varian</th>
+            <th class="num">Harga</th>
+            <th class="num">HPP</th>
+            <th class="num">Omzet</th>
+            <th class="num">Komisi</th>
+            <th class="num">Kemasan</th>
+            <th class="num">Retur</th>
+            <th class="num">Iklan</th>
+            <th class="num">Laba</th>
+            <th class="num">Margin</th>
+            <th class="num">Laba/unit</th>
+            <th class="num">Harga impas</th>
+            <th class="num">Harga target</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="variant-body">
+          <tr><td colspan="14" class="muted">Belum ada hasil.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint" id="table-note">Isi data untuk melihat laba setiap varian.</p>
+  </section>
+
+  <section class="card table-card">
+    <div class="section-head">
+      <div>
+        <h2>Skenario perubahan harga</h2>
+        <p class="sub">Harga semua varian diubah dengan persentase sama, unit terjual tetap.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Perubahan harga</th>
+            <th class="num">Omzet</th>
+            <th class="num">Laba bersih</th>
+            <th class="num">Margin</th>
+            <th class="num">Selisih laba</th>
+            <th class="num">Varian rugi</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="scenario-body">
+          <tr><td colspan="7" class="muted">Belum ada hasil.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Skenario membantu melihat arah, bukan menjamin permintaan tetap sama.</p>
+  </section>
+
+  <section class="card">
+    <h2>Catatan perhitungan</h2>
+    <div class="list" id="assumptions"></div>
+  </section>
+
+  <p class="footer" id="footer-note"></p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var MAX_VARIANTS = 30;
+
+  var FALLBACK_META = {
+    price_scenario_changes: [-10, -5, 0, 5, 10],
+    assumptions: [
+      'Satu listing bisa berisi beberapa varian dengan harga, HPP, volume, dan retur yang berbeda.',
+      'Omzet varian adalah harga jual dikali unit terjual pada periode yang sama.',
+      'Komisi platform adalah persentase omzet. Biaya tetap per pesanan tidak dipisahkan.',
+      'Biaya kemasan dihitung per unit terjual dan dianggap sama untuk semua varian.',
+      'Tingkat retur adalah persentase unit terjual yang kembali pada periode yang sama.',
+      'Biaya retur per unit mencakup ongkir dua arah, pemeriksaan, dan pengemasan ulang.',
+      'Anggaran iklan dialokasikan menurut porsi omzet.',
+      'Harga impas adalah harga saat laba varian nol.',
+      'Harga target adalah harga saat margin varian mencapai target margin.',
+      'Belum termasuk pajak, biaya gudang, gaji tetap, dan bunga pinjaman.'
+    ],
+    scope_note: 'Tool membantu memeriksa laba per varian.',
+    disclaimer: 'Angka adalah estimasi dari input Anda, bukan laporan akuntansi.'
+  };
+
+  var FALLBACK_EXAMPLE = {
+    product_label: 'Kaos polos katun 30s',
+    platform_fee_pct: 8,
+    packaging_cost_per_unit: 1800,
+    ad_spend_per_month: 4500000,
+    target_margin_pct: 20,
+    variants: [
+      { sku: 'KAOS-S', name: 'Kaos polos S', price: 75000, unit_cost: 38000,
+        units_sold: 120, return_rate_pct: 2, return_cost: 22000 },
+      { sku: 'KAOS-M', name: 'Kaos polos M', price: 79000, unit_cost: 40000,
+        units_sold: 260, return_rate_pct: 3, return_cost: 22000 },
+      { sku: 'KAOS-L', name: 'Kaos polos L', price: 85000, unit_cost: 43000,
+        units_sold: 210, return_rate_pct: 4, return_cost: 22000 },
+      { sku: 'KAOS-XL', name: 'Kaos polos XL', price: 92000, unit_cost: 60000,
+        units_sold: 90, return_rate_pct: 7, return_cost: 22000 },
+      { sku: 'KAOS-XXL', name: 'Kaos polos XXL', price: 99000, unit_cost: 82000,
+        units_sold: 45, return_rate_pct: 14, return_cost: 22000 }
+    ]
+  };
+
+  var state = {
+    result: null,
+    meta: null,
+    example: null,
+    toastTimer: null
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function formatNumber(value) {
+    return new Intl.NumberFormat('id-ID').format(Math.round(Number(value) || 0));
+  }
+
+  function formatRupiah(value) {
+    var number = Number(value) || 0;
+    var sign = number < 0 ? '-Rp ' : 'Rp ';
+    return sign + formatNumber(Math.abs(number));
+  }
+
+  function formatPercent(value) {
+    return new Intl.NumberFormat('id-ID', {
+      maximumFractionDigits: 2
+    }).format(Number(value) || 0) + '%';
+  }
+
+  function formatDecimal(value) {
+    return new Intl.NumberFormat('id-ID', {
+      maximumFractionDigits: 2
+    }).format(Number(value) || 0);
+  }
+
+  function statusClass(status) {
+    if (status === 'healthy') return 'good';
+    if (status === 'below_target') return 'warn';
+    if (status === 'loss') return 'bad';
+    return 'muted';
+  }
+
+  function showToast(message) {
+    var toast = $('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(function () {
+      toast.classList.remove('show');
+    }, 3200);
+  }
+
+  function setVerdict(level, label, note) {
+    var box = $('verdict');
+    box.className = 'verdict ' + level;
+    $('verdict-label').textContent = label;
+    $('verdict-note').textContent = note;
+  }
+
+  function renderList(container, items, dotClass) {
+    container.textContent = '';
+    items.forEach(function (text) {
+      var row = document.createElement('div');
+      row.className = 'list-item';
+      var dot = document.createElement('span');
+      dot.className = 'dot' + (dotClass ? ' ' + dotClass : '');
+      var span = document.createElement('span');
+      span.textContent = text;
+      row.appendChild(dot);
+      row.appendChild(span);
+      container.appendChild(row);
+    });
+  }
+
+  function createInput(field, value, className, step) {
+    var input = document.createElement('input');
+    input.type = field === 'sku' || field === 'name' ? 'text' : 'number';
+    input.dataset.field = field;
+    input.value = value === null || value === undefined ? '' : value;
+    if (className) input.className = className;
+    if (input.type === 'number') {
+      input.min = '0';
+      input.step = step || '1';
+      input.inputMode = step === '0.1' ? 'decimal' : 'numeric';
+    }
+    if (field === 'name') {
+      input.maxLength = 120;
+      input.setAttribute('aria-label', 'Nama varian');
+    } else if (field === 'sku') {
+      input.maxLength = 40;
+      input.setAttribute('aria-label', 'SKU varian');
+    } else {
+      input.setAttribute('aria-label', field);
+    }
+    return input;
+  }
+
+  function addVariantRow(variant) {
+    var body = $('variant-rows');
+    if (body.children.length >= MAX_VARIANTS) {
+      showToast('Maksimal ' + MAX_VARIANTS + ' varian.');
+      return;
+    }
+    var data = variant || {
+      sku: 'VAR-' + (body.children.length + 1),
+      name: 'Varian ' + (body.children.length + 1),
+      price: 75000,
+      unit_cost: 38000,
+      units_sold: 100,
+      return_rate_pct: 2,
+      return_cost: 22000
+    };
+    var row = document.createElement('tr');
+    var fields = [
+      ['sku', data.sku, 'narrow'],
+      ['name', data.name, 'wide'],
+      ['price', data.price, ''],
+      ['unit_cost', data.unit_cost, ''],
+      ['units_sold', data.units_sold, ''],
+      ['return_rate_pct', data.return_rate_pct, 'narrow'],
+      ['return_cost', data.return_cost, '']
+    ];
+
+    fields.forEach(function (item) {
+      var cell = document.createElement('td');
+      if (item[0] !== 'sku' && item[0] !== 'name') cell.className = 'num';
+      cell.appendChild(createInput(item[0], item[1], item[2], item[0] === 'return_rate_pct' ? '0.1' : '1'));
+      row.appendChild(cell);
+    });
+
+    var actionCell = document.createElement('td');
+    var remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'row-remove';
+    remove.setAttribute('aria-label', 'Hapus varian ' + data.sku);
+    remove.textContent = '\u00d7';
+    remove.addEventListener('click', function () {
+      row.remove();
+      updateVariantNote();
+    });
+    actionCell.appendChild(remove);
+    row.appendChild(actionCell);
+    body.appendChild(row);
+    updateVariantNote();
+  }
+
+  function updateVariantNote() {
+    var count = $('variant-rows').children.length;
+    $('variant-note').textContent = count + ' varian diisi. Minimal 1, maksimal ' +
+      MAX_VARIANTS + '.';
+    $('add-variant').disabled = count >= MAX_VARIANTS;
+  }
+
+  function fillVariantRows(variants) {
+    $('variant-rows').textContent = '';
+    (variants || []).forEach(function (variant) { addVariantRow(variant); });
+    if (!variants || variants.length === 0) addVariantRow(null);
+    updateVariantNote();
+  }
+
+  function setValue(id, value) {
+    $(id).value = value === null || value === undefined ? '' : value;
+  }
+
+  function fillForm(data) {
+    setValue('product_label', data.product_label);
+    setValue('platform_fee_pct', data.platform_fee_pct);
+    setValue('packaging_cost_per_unit', data.packaging_cost_per_unit);
+    setValue('ad_spend_per_month', data.ad_spend_per_month);
+    setValue('target_margin_pct', data.target_margin_pct);
+    fillVariantRows(data.variants);
+  }
+
+  function readForm() {
+    var variants = [];
+    Array.prototype.forEach.call($('variant-rows').children, function (row) {
+      var variant = {};
+      Array.prototype.forEach.call(row.querySelectorAll('input[data-field]'), function (input) {
+        variant[input.dataset.field] = input.value;
+      });
+      variants.push(variant);
+    });
+    return {
+      product_label: $('product_label').value,
+      platform_fee_pct: $('platform_fee_pct').value,
+      packaging_cost_per_unit: $('packaging_cost_per_unit').value,
+      ad_spend_per_month: $('ad_spend_per_month').value,
+      target_margin_pct: $('target_margin_pct').value,
+      variants: variants
+    };
+  }
+
+  function requestJson(url, options) {
+    return fetch(url, options).then(function (response) {
+      return response.json().then(function (body) {
+        if (!response.ok) {
+          throw new Error(body && body.error ? body.error : 'Permintaan gagal.');
+        }
+        return body;
+      });
+    });
+  }
+
+  function render(result) {
+    state.result = result;
+    $('csv-btn').disabled = false;
+    $('csv-btn-2').disabled = false;
+
+    setVerdict(result.verdict.level, result.verdict.label, result.verdict.note);
+
+    var totals = result.totals;
+    var summary = result.summary;
+
+    var profitEl = $('stat-profit');
+    profitEl.textContent = formatRupiah(totals.net_profit);
+    profitEl.className = 'v ' + (totals.net_profit < 0 ? 'bad' : 'good');
+
+    var marginEl = $('stat-margin');
+    marginEl.textContent = totals.margin_pct === null
+      ? 'Tidak tersedia'
+      : formatPercent(totals.margin_pct);
+    marginEl.className = 'v ' + (totals.margin_pct === null
+      ? 'muted'
+      : (totals.margin_pct < result.input.target_margin_pct ? 'warn' : 'good'));
+
+    var lossEl = $('stat-loss');
+    lossEl.textContent = summary.loss_count + ' dari ' + result.variants.length;
+    lossEl.className = 'v ' + (summary.loss_count > 0 ? 'bad' : 'good');
+
+    $('stat-uplift').textContent = formatRupiah(summary.profit_uplift_to_target);
+
+    $('mini-revenue').textContent = formatRupiah(totals.revenue);
+    $('mini-fee').textContent = formatRupiah(totals.platform_fee);
+    $('mini-product').textContent = formatRupiah(totals.product_cost);
+    $('mini-packaging').textContent = formatRupiah(totals.packaging_cost);
+    $('mini-return').textContent = formatRupiah(totals.return_cost_total);
+    $('mini-ad').textContent = formatRupiah(totals.ad_spend);
+    $('mini-below').textContent = summary.below_target_count + ' varian';
+    $('mini-healthy').textContent = summary.healthy_count + ' varian';
+
+    renderVariantTable(result.variants);
+    renderScenarios(result.scenarios);
+    renderList($('recommendations'), result.recommendations, 'ok');
+
+    var warningsCard = $('warnings-card');
+    if (result.warnings.length > 0) {
+      warningsCard.hidden = false;
+      renderList($('warnings'), result.warnings, 'bad');
+    } else {
+      warningsCard.hidden = true;
+    }
+
+    renderList($('assumptions'), result.assumptions, '');
+    $('footer-note').textContent = result.scope_note + ' ' + result.disclaimer;
+  }
+
+  function renderVariantTable(variants) {
+    var body = $('variant-body');
+    body.textContent = '';
+    variants.forEach(function (variant) {
+      var row = document.createElement('tr');
+      var cells = [
+        { text: variant.name + ' (' + variant.sku + ')', className: '' },
+        { text: formatRupiah(variant.price), className: 'num' },
+        { text: formatRupiah(variant.unit_cost), className: 'num' },
+        { text: formatRupiah(variant.revenue), className: 'num' },
+        { text: formatRupiah(variant.platform_fee), className: 'num' },
+        { text: formatRupiah(variant.packaging_cost), className: 'num' },
+        { text: formatRupiah(variant.return_cost_total), className: 'num' },
+        { text: formatRupiah(variant.ad_cost), className: 'num' },
+        {
+          text: formatRupiah(variant.net_profit),
+          className: 'num ' + (variant.net_profit < 0 ? 'bad' : '')
+        },
+        {
+          text: variant.margin_pct === null ? 'Tidak tersedia' : formatPercent(variant.margin_pct),
+          className: 'num ' + statusClass(variant.status)
+        },
+        {
+          text: variant.profit_per_unit === null
+            ? 'Tidak tersedia'
+            : formatRupiah(variant.profit_per_unit),
+          className: 'num ' + (variant.net_profit < 0 ? 'bad' : '')
+        },
+        {
+          text: variant.break_even_price === null
+            ? 'Tidak tersedia'
+            : formatRupiah(variant.break_even_price),
+          className: 'num'
+        },
+        {
+          text: variant.target_price === null
+            ? 'Tidak tersedia'
+            : formatRupiah(variant.target_price),
+          className: 'num'
+        }
+      ];
+
+      cells.forEach(function (cell) {
+        var td = document.createElement('td');
+        td.textContent = cell.text;
+        if (cell.className) td.className = cell.className;
+        row.appendChild(td);
+      });
+
+      var statusCell = document.createElement('td');
+      var badge = document.createElement('span');
+      badge.className = 'badge ' + statusClass(variant.status);
+      badge.textContent = variant.status_label;
+      statusCell.appendChild(badge);
+      row.appendChild(statusCell);
+      body.appendChild(row);
+    });
+
+    if (variants.length === 0) {
+      var empty = document.createElement('tr');
+      var cell = document.createElement('td');
+      cell.colSpan = 14;
+      cell.className = 'muted';
+      cell.textContent = 'Belum ada varian.';
+      empty.appendChild(cell);
+      body.appendChild(empty);
+    }
+  }
+
+  function renderScenarios(scenarios) {
+    var body = $('scenario-body');
+    body.textContent = '';
+    scenarios.forEach(function (scenario) {
+      var row = document.createElement('tr');
+      var changeText = scenario.price_change_pct === 0
+        ? 'Harga sekarang'
+        : (scenario.price_change_pct > 0 ? '+' : '') +
+          formatDecimal(scenario.price_change_pct) + '%';
+      var cells = [
+        { text: changeText, className: '' },
+        { text: formatRupiah(scenario.total_revenue), className: 'num' },
+        {
+          text: formatRupiah(scenario.net_profit),
+          className: 'num ' + (scenario.net_profit < 0 ? 'bad' : '')
+        },
+        {
+          text: scenario.net_margin_pct === null
+            ? 'Tidak tersedia'
+            : formatPercent(scenario.net_margin_pct),
+          className: 'num ' + statusClass(scenario.status)
+        },
+        {
+          text: (scenario.profit_delta > 0 ? '+' : '') +
+            formatRupiah(scenario.profit_delta),
+          className: 'num'
+        },
+        { text: String(scenario.loss_variant_count), className: 'num' }
+      ];
+
+      cells.forEach(function (cell) {
+        var td = document.createElement('td');
+        td.textContent = cell.text;
+        if (cell.className) td.className = cell.className;
+        row.appendChild(td);
+      });
+
+      var statusCell = document.createElement('td');
+      var badge = document.createElement('span');
+      badge.className = 'badge ' + statusClass(scenario.status);
+      badge.textContent = scenario.status_label;
+      statusCell.appendChild(badge);
+      row.appendChild(statusCell);
+      body.appendChild(row);
+    });
+  }
+
+  function analyze(event) {
+    if (event) event.preventDefault();
+    var button = $('analyze-btn');
+    button.disabled = true;
+    requestJson('/api/analyze', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(readForm())
+    }).then(function (result) {
+      render(result);
+      showToast('Margin varian sudah dihitung.');
+    }).catch(function (error) {
+      setVerdict('ember', 'Data belum bisa dihitung', error.message);
+      showToast(error.message);
+    }).finally(function () {
+      button.disabled = false;
+    });
+  }
+
+  function downloadCsv() {
+    return fetch('/api/export', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(readForm())
+    }).then(function (response) {
+      if (!response.ok) {
+        return response.json().then(function (body) {
+          throw new Error(body && body.error ? body.error : 'Ekspor gagal.');
+        });
+      }
+      return response.blob();
+    }).then(function (blob) {
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'pemeriksa-margin-varian.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV sudah diunduh.');
+    }).catch(function (error) {
+      showToast(error.message);
+    });
+  }
+
+  function loadExample() {
+    return requestJson('/api/example').then(function (data) {
+      state.example = data;
+      fillForm(data);
+      return analyze();
+    }).catch(function (error) {
+      fillForm(FALLBACK_EXAMPLE);
+      showToast(error.message);
+    });
+  }
+
+  function init() {
+    $('theme-btn').addEventListener('click', function () {
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+
+    $('form').addEventListener('submit', analyze);
+    $('example-btn').addEventListener('click', loadExample);
+    $('csv-btn').addEventListener('click', downloadCsv);
+    $('csv-btn-2').addEventListener('click', downloadCsv);
+    $('add-variant').addEventListener('click', function () { addVariantRow(null); });
+
+    fillVariantRows(FALLBACK_EXAMPLE.variants);
+    fillForm(FALLBACK_EXAMPLE);
+
+    requestJson('/api/meta').then(function (data) {
+      state.meta = data;
+    }).catch(function () {
+      state.meta = FALLBACK_META;
+    });
+
+    analyze();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
