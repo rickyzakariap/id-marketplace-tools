@@ -1,0 +1,108 @@
+//! Indonesian number formatting for user-facing output.
+
+/// Format a number with Indonesian separators: dot for thousands and comma
+/// for decimals. Returns "0" for non-finite values so output never contains
+/// NaN or infinity.
+pub fn number(value: f64, decimals: usize) -> String {
+    if !value.is_finite() {
+        return "0".to_string();
+    }
+
+    let negative = value < 0.0;
+    let factor = 10f64.powi(decimals as i32);
+    let rounded = (value.abs() * factor).round() / factor;
+    let raw = format!("{:.*}", decimals, rounded);
+
+    let (integer_part, fraction_part) = match raw.split_once('.') {
+        Some((integer, fraction)) => (integer, Some(fraction)),
+        None => (raw.as_str(), None),
+    };
+
+    let mut grouped = String::with_capacity(integer_part.len() + integer_part.len() / 3);
+    for (index, character) in integer_part.chars().enumerate() {
+        if index > 0 && (integer_part.len() - index) % 3 == 0 {
+            grouped.push('.');
+        }
+        grouped.push(character);
+    }
+
+    let mut output = String::new();
+    if negative && rounded != 0.0 {
+        output.push('-');
+    }
+    output.push_str(&grouped);
+    if let Some(fraction) = fraction_part {
+        output.push(',');
+        output.push_str(fraction);
+    }
+    output
+}
+
+/// Format rupiah without decimals. Negative values use the "-Rp" form.
+pub fn rupiah(value: f64) -> String {
+    if !value.is_finite() {
+        return "Rp 0".to_string();
+    }
+
+    let rounded = value.abs().round();
+    if value < 0.0 && rounded != 0.0 {
+        format!("-Rp {}", number(rounded, 0))
+    } else {
+        format!("Rp {}", number(rounded, 0))
+    }
+}
+
+/// Format a percentage with two decimals.
+pub fn percent(value: f64) -> String {
+    format!("{}%", number(value, 2))
+}
+
+/// Format a number for CSV: dot decimal, no thousands separator.
+pub fn decimal(value: f64, decimals: usize) -> String {
+    if !value.is_finite() {
+        return "0".to_string();
+    }
+    let factor = 10f64.powi(decimals as i32);
+    let rounded = (value * factor).round() / factor;
+    let normalized = if rounded == 0.0 { 0.0 } else { rounded };
+    format!("{:.*}", decimals, normalized)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{decimal, number, percent, rupiah};
+
+    #[test]
+    fn groups_thousands_and_uses_decimal_comma() {
+        assert_eq!(number(1_234_567.891, 2), "1.234.567,89");
+        assert_eq!(number(1_000.0, 0), "1.000");
+        assert_eq!(number(999_999.999, 2), "1.000.000,00");
+    }
+
+    #[test]
+    fn handles_zero_and_negative_values() {
+        assert_eq!(number(0.0, 0), "0");
+        assert_eq!(number(-1_234.5, 1), "-1.234,5");
+    }
+
+    #[test]
+    fn formats_rupiah_and_percent() {
+        assert_eq!(rupiah(1_666.666), "Rp 1.667");
+        assert_eq!(rupiah(0.0), "Rp 0");
+        assert_eq!(rupiah(-2_500.0), "-Rp 2.500");
+        assert_eq!(percent(83.333), "83,33%");
+    }
+
+    #[test]
+    fn guards_against_non_finite_values() {
+        assert_eq!(number(f64::NAN, 2), "0");
+        assert_eq!(rupiah(f64::INFINITY), "Rp 0");
+    }
+
+    #[test]
+    fn csv_decimal_uses_dot_without_grouping() {
+        assert_eq!(decimal(83.333, 2), "83.33");
+        assert_eq!(decimal(1234.5, 2), "1234.50");
+        assert_eq!(decimal(-0.004, 2), "0.00");
+    }
+}

@@ -1,0 +1,6 @@
+[package]
+name = "kalkulator-kapasitas-packing"
+version = "0.1.0"
+edition = "2021"
+description = "Packing capacity planner for Indonesian marketplace sellers"
+license = "MIT"
