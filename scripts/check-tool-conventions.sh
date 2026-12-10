@@ -43,16 +43,18 @@ has_node=0
 has_go=0
 has_python=0
 has_extension=0
+has_rust=0
 [ -f "$TARGET/package.json" ] && has_node=1
 { [ -f "$TARGET/main.go" ] || [ -f "$TARGET/server.go" ] || [ -f "$TARGET/go.mod" ]; } && has_go=1
 if find "$TARGET" -maxdepth 1 -type f -name '*.py' -print -quit | grep -q .; then
   has_python=1
 fi
 [ -f "$TARGET/manifest.json" ] && has_extension=1
+[ -f "$TARGET/Cargo.toml" ] && has_rust=1
 
-STACKS=$((has_node + has_go + has_python + has_extension))
+STACKS=$((has_node + has_go + has_python + has_extension + has_rust))
 if [ "$STACKS" -eq 0 ]; then
-  fail "no supported stack found (expected package.json, Go files, Python files, or Chrome manifest.json)"
+  fail "no supported stack found (expected package.json, Go files, Python files, Chrome manifest.json, or Cargo.toml)"
 fi
 if [ "$STACKS" -gt 1 ]; then
   fail "mixed stacks detected; use exactly one stack per tool"
@@ -91,6 +93,27 @@ if [ "$has_go" -eq 1 ]; then
   fi
 fi
 
+if [ "$has_rust" -eq 1 ]; then
+  [ -f "$TARGET/README.md" ] || fail "missing README.md"
+  [ -f "$TARGET/src/main.rs" ] || fail "Rust tool must be a CLI with src/main.rs"
+  grep -q '^\[package\]' "$TARGET/Cargo.toml" \
+    || fail "Cargo.toml must contain a [package] section"
+  grep -qE '^[[:space:]]*name[[:space:]]*=' "$TARGET/Cargo.toml" \
+    || fail "Cargo.toml [package] must set name"
+  if awk '
+    /^[[:space:]]*\[(dev-|build-)?dependencies(\.[^]]+)?\]/ { in_deps = 1; next }
+    /^[[:space:]]*\[/ { in_deps = 0; next }
+    in_deps && $0 !~ /^[[:space:]]*(#|$)/ { found = 1 }
+    END { exit(found ? 0 : 1) }
+  ' "$TARGET/Cargo.toml"; then
+    fail "Rust tools must not depend on crates.io packages (stdlib only)"
+  fi
+  if ! find "$TARGET" -maxdepth 2 -type f -name '*.rs' -print0 \
+    | xargs -0 -r grep -l '#\[test\]' 2>/dev/null | grep -q .; then
+    fail "Rust tool must include #[test] unit tests"
+  fi
+fi
+
 if [ "$has_python" -eq 1 ]; then
   [ -f "$TARGET/README.md" ] || fail "missing README.md"
   if [ ! -f "$TARGET/index.html" ] && [ ! -f "$TARGET/public/index.html" ] \
@@ -120,6 +143,10 @@ fi
 
 if [ -d "$TARGET/node_modules" ] && git -C "$ROOT" ls-files --error-unmatch "$NAME/node_modules" >/dev/null 2>&1; then
   fail "node_modules must not be tracked by git"
+fi
+
+if [ -d "$TARGET/target" ] && git -C "$ROOT" ls-files --error-unmatch "$NAME/target" >/dev/null 2>&1; then
+  fail "Rust target/ must not be tracked by git"
 fi
 
 if [ "$ERRORS" -gt 0 ]; then
