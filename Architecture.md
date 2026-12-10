@@ -21,18 +21,20 @@ Legacy tools (#01-#35) use a mix of Node, Go, Python, and React. They stay as th
 
 ## Stack Policy
 
-This repository accepts four shapes of tool. Pick the shape that fits the problem instead of
+This repository accepts five shapes of tool. Pick the shape that fits the problem instead of
 forcing everything into a web app.
 
 | Shape | Stack | Entry point | Notes |
 |-------|-------|-------------|-------|
 | Web app | Node.js 22 + Express 4 | `server.js` + `public/index.html` | Default for interactive tools. Port is `8000 + project number`. |
 | Web app (Python) | Python 3 stdlib | `index.html` or `public/index.html` | Uses `http.server`, no framework, no build step. |
-| CLI | Go 1.21+ or Python 3 stdlib | `main.go` or `main.py` / `cli.py` | For batch work, exports, and pipelines. Reads stdin/flags, writes stdout/files. |
+| CLI | Go 1.21+ | `main.go` | Fast build, single binary, stdlib only. |
+| CLI (Rust) | Rust 1.75+ edition 2021 | `src/main.rs` | Single static binary, `cargo test`, no crates.io dependency. |
+| CLI (Python) | Python 3 stdlib | `main.py` or `cli.py` | Zero-dependency scripts for batch work and exports. |
 | Chrome extension | Manifest V3 | `manifest.json` | No remote code, minimal permissions, all JS bundled locally. |
 
 1. **New web tool:** Node.js 22 + Express, static frontend in `public/`, no bundler. Port is `8000 + project number` (e.g. #49 -> 8049). Python web tools use `http.server` only.
-2. **New CLI tool:** Go or Python stdlib only. No external dependency unless justified in the tool README. CLI tools do not need a port or HTML.
+2. **New CLI tool:** Go, Rust, or Python stdlib only. No external dependency unless justified in the tool README. CLI tools do not need a port or HTML.
 3. **New Chrome extension:** Manifest V3, `manifest_version: 3`, at least one JS file, and one of `background`, `action`, `content_scripts`, or `side_panel`. No remote scripts.
 4. **Never** introduce React, Vite, Next.js, Tailwind, or another server framework for a new tool unless Architecture.md is updated first.
 5. Every UI follows `DESIGN.md`. Every tool has `README.md`, tests, and a source-grounded default.
@@ -40,8 +42,11 @@ forcing everything into a web app.
 
 `scripts/check-tool-conventions.sh` enforces these shapes and rejects folders that mix them.
 `.github/workflows/checks.yml` runs the matching test command per shape: `npm test` for Node,
-`go vet` and `go test` for Go, `py_compile` and `unittest` for Python, and `node --check` plus
-`node --test` for extensions.
+`go vet` + `go test` for Go, `cargo fmt --check` + `cargo clippy` + `cargo test` for Rust,
+`py_compile` + `unittest` for Python, and `node --check` + `node --test` for extensions.
+
+Rust tools use the standard library only. A crate from crates.io is not allowed for a new tool,
+the same way Python tools cannot import `requests` or `pandas`.
 
 ## Legacy Tools (Exempt)
 

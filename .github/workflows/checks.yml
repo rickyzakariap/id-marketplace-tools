@@ -27,6 +27,12 @@ jobs:
           go-version: 'stable'
           cache: false
 
+      - name: Setup Rust
+        if: hashFiles('**/Cargo.toml') != ''
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -98,6 +104,20 @@ jobs:
                 (cd "$tool" && go vet ./... && go test ./...) || failed=1
               else
                 echo "$tool has no *_test.go files"
+                failed=1
+              fi
+              echo "::endgroup::"
+            fi
+
+            if [ -f "$tool/Cargo.toml" ]; then
+              echo "::group::$tool rust"
+              if grep -rqE '^[[:space:]]*#\[test\]' "$tool/src" 2>/dev/null \
+                || compgen -G "$tool/tests/*.rs" > /dev/null; then
+                (cd "$tool" && cargo fmt --check \
+                  && cargo clippy --all-targets -- -D warnings \
+                  && cargo test) || failed=1
+              else
+                echo "$tool has no Rust tests"
                 failed=1
               fi
               echo "::endgroup::"

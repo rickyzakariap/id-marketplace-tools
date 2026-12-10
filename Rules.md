@@ -30,6 +30,25 @@ func CalcFee(p float64) float64 {
 - Concurrency: Goroutines + channels, avoid shared state
 - Testing: Table-driven tests, coverage > 80%
 
+### Rust (CLI Tools)
+
+```rust
+// ✅ Good
+pub fn fee(price: f64, rate: f64) -> f64 {
+    (price * rate * 100.0).round() / 100.0
+}
+
+// ❌ Bad
+fn f(p: f64, r: f64) -> f64 { p * r }
+```
+
+**Rules:**
+- Project cargo dengan `src/main.rs`, edition 2021, dan tanpa crate dari crates.io (stdlib saja)
+- Argumen CLI lewat `std::env::args`, output ke stdout, tambah `--json` atau `--csv` untuk mesin
+- Error handling lewat `Result` dan `?`, jangan `unwrap` atau `expect` untuk input pengguna
+- Format wajib lolos `cargo fmt --check`, lint wajib lolos `cargo clippy -- -D warnings`
+- Test di `#[cfg(test)]` atau folder `tests/`, minimal 6 kasus termasuk input tidak valid
+
 ### JavaScript (Web Tools)
 
 ```javascript
