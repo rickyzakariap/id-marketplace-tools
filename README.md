@@ -104,3 +104,4 @@ Feel free to open issues, submit PRs, or suggest new tools. Any contribution is 
 ## License
 
 [MIT](LICENSE)
+| 78 | [78-rust-probe](78-rust-probe/) | CLI | Rust | Temporary CI probe |
