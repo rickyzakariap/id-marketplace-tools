@@ -83,6 +83,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 75 | [75-pemeriksa-selisih-stok-opname](75-pemeriksa-selisih-stok-opname/) | CLI | Python | Calculate stock opname variance, loss value, shrinkage rate, annual projection, and units to recover |
 | 76 | [76-penggabung-ekspor-pesanan](76-penggabung-ekspor-pesanan/) | Extension | Manifest V3 | Merge marketplace order exports, drop duplicates, and check payout differences |
 | 77 | [77-pemeriksa-margin-varian](77-pemeriksa-margin-varian/) | Web | Node.js + Express | Audit per-variant margin after platform fees, HPP, packaging, returns, and allocated ads, with break-even price, target price, and price scenarios |
+| 78 | [78-kalkulator-kapasitas-packing](78-kalkulator-kapasitas-packing/) | CLI | Rust | Calculate packing capacity, surge backlog, packers needed, overtime cost, and labor cost per order |
 
 ## Checks
 
