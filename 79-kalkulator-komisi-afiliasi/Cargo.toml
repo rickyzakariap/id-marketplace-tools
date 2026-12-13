@@ -1,0 +1,6 @@
+[package]
+name = "kalkulator-komisi-afiliasi"
+version = "0.1.0"
+edition = "2021"
+description = "Affiliate commission and creator sample ROI planner for Indonesian marketplace sellers"
+license = "MIT"
