@@ -1,0 +1,6 @@
+[package]
+name = "kalkulator-nilai-pelanggan-ulang"
+version = "0.1.0"
+edition = "2021"
+description = "Repeat customer value, acquisition cost and repeat rate planner for Indonesian marketplace sellers"
+license = "MIT"
