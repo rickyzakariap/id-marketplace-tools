@@ -87,6 +87,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 79 | [79-kalkulator-komisi-afiliasi](79-kalkulator-komisi-afiliasi/) | CLI | Rust | Calculate affiliate commission limits, per-order net profit, and creator sample ROI |
 | 80 | [80-kalkulator-titik-impas-toko](80-kalkulator-titik-impas-toko/) | CLI | Rust | Calculate monthly fixed cost break-even, daily order target, and profit target at current volume |
 | 81 | [81-kalkulator-nilai-pelanggan-ulang](81-kalkulator-nilai-pelanggan-ulang/) | CLI | Rust | Calculate repeat customer lifetime value, CAC payback, maximum acquisition cost, and repeat rate scenarios |
+| 82 | [82-kalkulator-harga-ekspor](82-kalkulator-harga-ekspor/) | Web | Node.js + Express | Calculate cross-border selling price after currency, fees, international shipping, import tax, returns, and compare with domestic profit |
 
 ## Checks
 

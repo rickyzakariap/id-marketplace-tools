@@ -1,0 +1,14 @@
+{
+  "name": "kalkulator-harga-ekspor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hitung harga ekspor marketplace setelah kurs, komisi, ongkir internasional, bea masuk, dan retur",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
