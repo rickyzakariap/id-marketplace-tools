@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Harga Ekspor</title>
+<script>
+  try {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Inter:wght@300..700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink-rgb: 23, 24, 26;
+
+  --bg: #ffffff;
+  --surface: #f7f7f6;
+  --surface-2: #f1f1f0;
+  --surface-3: #ecebe7;
+  --elev: #ffffff;
+
+  --ink: #17181a;
+  --ink-2: #3c3b37;
+  --ink-3: #5c5b56;
+  --ink-4: #6f6e68;
+  --ink-5: #85847e;
+
+  --wash: rgba(23, 24, 26, 0.06);
+  --wash-hover: rgba(23, 24, 26, 0.09);
+  --rule: rgba(23, 24, 26, 0.16);
+  --line: rgba(23, 24, 26, 0.08);
+
+  --signal: #2231dd;
+  --ember: #b8431c;
+  --ok: #15803d;
+  --on-slab: #ffffff;
+  --slab: var(--ink);
+
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+
+  --font-head: "Google Sans", var(--font-ui);
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.3, 1.12, 0.4, 1);
+}
+
+html[data-theme="dark"] {
+  --ink-rgb: 255, 255, 255;
+
+  --bg: #000000;
+  --surface: #0f0f0f;
+  --surface-2: #181818;
+  --surface-3: #202020;
+  --elev: #202020;
+
+  --ink: #ffffff;
+  --ink-2: #b4b4b4;
+  --ink-3: #9a9a9a;
+  --ink-4: #828282;
+  --ink-5: #6b6b6b;
+
+  --wash: rgba(255, 255, 255, 0.06);
+  --wash-hover: rgba(255, 255, 255, 0.1);
+  --rule: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.08);
+
+  --signal: #3aa9ff;
+  --ember: #ff7a4d;
+  --ok: #34d17a;
+  --on-slab: #000000;
+  --slab: var(--ink);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.55;
+  padding: 28px 20px 64px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 1180px; margin: 0 auto; }
+
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.brand { display: flex; gap: 16px; align-items: flex-start; }
+
+.mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background: var(--slab);
+  color: var(--on-slab);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  flex: none;
+}
+
+.eyebrow {
+  color: var(--ink-4);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+h1 {
+  font-family: var(--font-head);
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  color: var(--ink-3);
+  max-width: 760px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+.theme {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--ink-2);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 140ms var(--ease-pop), transform 140ms var(--ease-pop);
+}
+.theme:hover { background: var(--wash-hover); transform: scale(1.04); }
+.theme:active { transform: scale(0.96); }
+.theme svg { width: 17px; height: 17px; }
+.theme .moon { display: none; }
+html[data-theme="dark"] .theme .sun { display: none; }
+html[data-theme="dark"] .theme .moon { display: block; }
+
+.card {
+  background: var(--wash);
+  border-radius: 28px;
+  padding: 24px;
+  animation: rise 0.62s var(--ease-out) both;
+}
+.card + .card { margin-top: 18px; }
+.layout main > .card { animation-delay: 60ms; }
+.layout aside > .card:nth-child(1) { animation-delay: 90ms; }
+.layout aside > .card:nth-child(2) { animation-delay: 120ms; }
+#domestic-card { animation-delay: 60ms; }
+.card.raised {
+  background:
+    radial-gradient(58% 52% at 18% 24%, rgba(var(--ink-rgb), 0.085), transparent 62%),
+    radial-gradient(66% 50% at 54% 88%, rgba(var(--ink-rgb), 0.075), transparent 64%),
+    var(--wash);
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 18px;
+  align-items: start;
+  margin-bottom: 18px;
+}
+.intro p { color: var(--ink-2); font-size: 14px; margin-top: 8px; }
+.intro strong { color: var(--ink); font-weight: 500; }
+.intro-note {
+  background: var(--surface-2);
+  border-radius: 20px;
+  padding: 16px;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.intro-note strong { color: var(--ink); font-weight: 500; }
+.formula {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin-top: 10px;
+  color: var(--ink-2);
+  overflow-x: auto;
+}
+.scope-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.scope-chip {
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+.scope-chip.in { color: var(--ok); }
+.scope-chip.out { color: var(--ember); }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+h2 {
+  font-family: var(--font-head);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+h3 {
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin-top: 20px;
+}
+.sub { color: var(--ink-4); font-size: 13px; margin-top: 4px; }
+.muted { color: var(--ink-4); }
+
+.badge {
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  flex: none;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.span-2 { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+
+label {
+  color: var(--ink-4);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+input, select {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 14px;
+  min-height: 40px;
+}
+input[type="number"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+input:focus, select:focus, button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px rgba(var(--ink-rgb), 0.35);
+}
+input::placeholder { color: var(--ink-5); }
+.hint { color: var(--ink-4); font-size: 12px; line-height: 1.45; }
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  flex: none;
+  margin-top: 2px;
+  accent-color: var(--slab);
+}
+.check label { color: var(--ink-2); font-size: 13px; font-weight: 400; line-height: 1.5; }
+.check strong { color: var(--ink); font-weight: 500; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 0 18px;
+  min-height: 42px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-pop), background 140ms var(--ease-out);
+}
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary { background: var(--slab); color: var(--on-slab); flex: 1 1 200px; }
+.btn.ghost { background: var(--wash); color: var(--ink-2); }
+.btn.ghost:hover:not(:disabled) { background: var(--wash-hover); }
+.btn.small { min-height: 34px; padding: 0 13px; font-size: 13px; }
+
+.verdict {
+  border-radius: 20px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--rule);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.verdict.ok { border-left-color: var(--ok); }
+.verdict.signal { border-left-color: var(--signal); }
+.verdict.ember { border-left-color: var(--ember); }
+.verdict-label { font-size: 15px; font-weight: 500; }
+.verdict-note { color: var(--ink-3); font-size: 13px; margin-top: 4px; line-height: 1.55; }
+.verdict.ok .verdict-label { color: var(--ok); }
+.verdict.signal .verdict-label { color: var(--signal); }
+.verdict.ember .verdict-label { color: var(--ember); }
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.stat {
+  background: var(--elev);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 14px;
+  min-width: 0;
+}
+.stat .k { color: var(--ink-4); font-size: 12px; line-height: 1.35; }
+.stat .v {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(17px, 2.3vw, 22px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.stat .v.good { color: var(--ok); }
+.stat .v.bad { color: var(--ember); }
+.stat .s { color: var(--ink-4); font-size: 11.5px; margin-top: 3px; }
+
+.mini { margin-top: 16px; }
+.mini-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.mini-row:last-child { border-bottom: 0; }
+.mini-row .k { color: var(--ink-3); }
+.mini-row .v {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.mini-row .v.neg { color: var(--ember); }
+
+.list { display: flex; flex-direction: column; gap: 2px; }
+.list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.list-item:last-child { border-bottom: 0; }
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--ink-4);
+  flex: none;
+  margin-top: 7px;
+}
+.dot.ok { background: var(--ok); }
+.dot.warn { background: var(--signal); }
+.dot.bad { background: var(--ember); }
+
+.table-card { margin-top: 18px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left;
+  color: var(--ink-4);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: 0; }
+.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11.5px;
+  font-weight: 500;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.pill.ok { color: var(--ok); }
+.pill.signal { color: var(--signal); }
+.pill.ember { color: var(--ember); }
+.pill.actual { background: var(--slab); color: var(--on-slab); }
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.split-card {
+  background: var(--surface-2);
+  border-radius: 20px;
+  padding: 14px;
+}
+.split-card .k { color: var(--ink-4); font-size: 12px; }
+.split-card .v {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.split-card .s { color: var(--ink-4); font-size: 11.5px; margin-top: 3px; }
+.split-card.win { box-shadow: inset 0 0 0 1px var(--ok); }
+.split-card.better .v { color: var(--ok); }
+
+.footer {
+  color: var(--ink-4);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 22px;
+  max-width: 900px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 20px);
+  background: var(--slab);
+  color: var(--on-slab);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+  z-index: 20;
+  max-width: calc(100vw - 40px);
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 920px) {
+  .layout, .intro { grid-template-columns: 1fr; }
+  .card { padding: 20px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 560px) {
+  body { padding: 20px 12px 56px; }
+  .grid-2, .stats, .split { grid-template-columns: 1fr; }
+  header { gap: 10px; }
+  .brand { gap: 12px; }
+  .mark { width: 38px; height: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 1ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark">82</div>
+      <div>
+        <div class="eyebrow">Tool 82</div>
+        <h1>Kalkulator Harga Ekspor</h1>
+        <p class="lede">Tentukan harga jual di mata uang negara tujuan setelah kurs, komisi
+          lintas negara, ongkir internasional, bea masuk, retur, dan iklan. Bandingkan juga
+          dengan laba jika produk yang sama dijual di marketplace domestik.</p>
+      </div>
+    </div>
+    <button class="theme" id="theme-btn" type="button" aria-label="Ganti tema">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+      </svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <section class="card intro">
+    <div>
+      <h2>Harga murah di rupiah belum tentu murah setelah kurs</h2>
+      <p>Ongkir internasional, biaya konversi mata uang, dan komisi lintas negara membuat
+        struktur biaya ekspor berbeda dari domestik. Tool ini menghitung
+        <strong>laba per pesanan</strong>, <strong>margin</strong>,
+        <strong>harga impas</strong>, dan <strong>harga target</strong> dalam mata uang
+        tujuan, lalu menunjukkan batas kurs tempat laba habis.</p>
+      <div class="formula">laba = omzet - komisi - pembayaran - afiliasi - retur - bea - ongkir - HPP</div>
+      <div class="scope-grid">
+        <span class="scope-chip in">Masuk: kurs dan harga mata uang tujuan</span>
+        <span class="scope-chip in">Masuk: ongkir dan bea masuk</span>
+        <span class="scope-chip in">Masuk: pembanding domestik</span>
+        <span class="scope-chip out">Di luar: tarif resmi bea cukai</span>
+        <span class="scope-chip out">Di luar: pajak penghasilan</span>
+      </div>
+    </div>
+    <div class="intro-note">
+      <strong>Isi tarif dari dokumen Anda sendiri.</strong> Setiap platform dan negara tujuan
+      punya komisi, ongkir, serta aturan pajak yang berbeda. Angka contoh di tool ini hanya
+      titik awal. Ganti dengan tagihan dan kurs yang benar-benar Anda pakai sebelum
+      menetapkan harga.
+    </div>
+  </section>
+
+  <div class="layout">
+    <main>
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>Data produk dan biaya ekspor</h2>
+            <p class="sub">Semua biaya rupiah dihitung per pesanan berisi satu unit.</p>
+          </div>
+          <span class="badge">Estimasi</span>
+        </div>
+
+        <form id="form">
+          <div class="grid-2">
+            <div class="field span-2">
+              <label for="product_label">Nama produk (opsional)</label>
+              <input id="product_label" name="product_label" type="text" maxlength="120"
+                placeholder="Contoh: Blouse linen wanita">
+            </div>
+            <div class="field">
+              <label for="destination_country">Negara tujuan</label>
+              <input id="destination_country" name="destination_country" type="text"
+                maxlength="120" required placeholder="Contoh: Malaysia">
+            </div>
+            <div class="field">
+              <label for="currency_code">Kode mata uang</label>
+              <input id="currency_code" name="currency_code" type="text" maxlength="3"
+                required placeholder="MYR" autocapitalize="characters">
+              <span class="hint">Tiga huruf, misalnya MYR, SGD, atau PHP.</span>
+            </div>
+            <div class="field">
+              <label for="fx_rate">Kurs (Rp per 1 mata uang)</label>
+              <input id="fx_rate" name="fx_rate" type="number" min="1" max="1000000"
+                step="1" inputmode="numeric" required>
+              <span class="hint">Pakai kurs dari penyedia pembayaran, bukan kurs tengah.</span>
+            </div>
+            <div class="field">
+              <label for="selling_price_foreign">Harga jual di negara tujuan</label>
+              <input id="selling_price_foreign" name="selling_price_foreign" type="number"
+                min="0" max="1000000" step="0.01" inputmode="decimal" required>
+              <span class="hint">Dalam mata uang tujuan, sebelum diskon platform.</span>
+            </div>
+          </div>
+
+          <h3>Harga pokok dan pengiriman</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="unit_cost">HPP per unit (Rp)</label>
+              <input id="unit_cost" name="unit_cost" type="number" min="0" step="1"
+                inputmode="numeric" required>
+            </div>
+            <div class="field">
+              <label for="packaging_cost">Kemasan per pesanan (Rp)</label>
+              <input id="packaging_cost" name="packaging_cost" type="number" min="0"
+                step="1" inputmode="numeric" required>
+            </div>
+            <div class="field">
+              <label for="domestic_shipping_cost">Ongkir domestik ke gudang ekspor (Rp)</label>
+              <input id="domestic_shipping_cost" name="domestic_shipping_cost" type="number"
+                min="0" step="1" inputmode="numeric" required>
+            </div>
+            <div class="field">
+              <label for="weight_grams">Berat paket (gram)</label>
+              <input id="weight_grams" name="weight_grams" type="number" min="1"
+                max="100000" step="1" inputmode="numeric" required>
+              <span class="hint">Berat tagih dibulatkan ke atas per 0,1 kg.</span>
+            </div>
+            <div class="field">
+              <label for="intl_shipping_per_kg">Ongkir internasional per kg (Rp)</label>
+              <input id="intl_shipping_per_kg" name="intl_shipping_per_kg" type="number"
+                min="0" step="1" inputmode="numeric" required>
+            </div>
+            <div class="field">
+              <label for="intl_fixed_fee">Biaya tetap ekspor (Rp)</label>
+              <input id="intl_fixed_fee" name="intl_fixed_fee" type="number" min="0"
+                step="1" inputmode="numeric" required>
+              <span class="hint">Penanganan, label, dan biaya gudang ekspor.</span>
+            </div>
+          </div>
+
+          <h3>Biaya marketplace dan promosi</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="platform_fee_pct">Komisi platform lintas negara (%)</label>
+              <input id="platform_fee_pct" name="platform_fee_pct" type="number" min="0"
+                max="60" step="0.1" inputmode="decimal" required>
+            </div>
+            <div class="field">
+              <label for="payment_fee_pct">Biaya pembayaran dan konversi (%)</label>
+              <input id="payment_fee_pct" name="payment_fee_pct" type="number" min="0"
+                max="60" step="0.1" inputmode="decimal" required>
+            </div>
+            <div class="field">
+              <label for="affiliate_fee_pct">Komisi afiliasi (%)</label>
+              <input id="affiliate_fee_pct" name="affiliate_fee_pct" type="number" min="0"
+                max="60" step="0.1" inputmode="decimal" required>
+            </div>
+            <div class="field">
+              <label for="ads_cost_per_order">Iklan per pesanan (Rp)</label>
+              <input id="ads_cost_per_order" name="ads_cost_per_order" type="number" min="0"
+                step="1" inputmode="numeric" required>
+              <span class="hint">Anggaran iklan dibagi jumlah pesanan.</span>
+            </div>
+            <div class="field">
+              <label for="return_reserve_pct">Cadangan retur (% omzet)</label>
+              <input id="return_reserve_pct" name="return_reserve_pct" type="number" min="0"
+                max="60" step="0.1" inputmode="decimal" required>
+              <span class="hint">Perkiraan biaya retur dan refund, bukan tingkat retur.</span>
+            </div>
+            <div class="field">
+              <label for="import_tax_pct">Bea masuk dan pajak tujuan (%)</label>
+              <input id="import_tax_pct" name="import_tax_pct" type="number" min="0"
+                max="60" step="0.1" inputmode="decimal" required>
+              <span class="hint">Persentase dari harga jual, sebagai penyederhanaan.</span>
+            </div>
+            <div class="field">
+              <label for="target_margin_pct">Target margin (%)</label>
+              <input id="target_margin_pct" name="target_margin_pct" type="number" min="0"
+                max="90" step="0.1" inputmode="decimal" required>
+              <span class="hint">Margin bersih terhadap omzet setelah semua biaya.</span>
+            </div>
+          </div>
+          <div class="check">
+            <input id="import_tax_borne_by_seller" name="import_tax_borne_by_seller"
+              type="checkbox">
+            <label for="import_tax_borne_by_seller"><strong>Bea masuk dan pajak tujuan
+              ditanggung seller.</strong> Biarkan kosong jika pembeli membayarnya saat
+              checkout.</label>
+          </div>
+
+          <h3>Volume dan pembanding domestik</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="orders_per_month">Pesanan per bulan</label>
+              <input id="orders_per_month" name="orders_per_month" type="number" min="0"
+                max="1000000" step="1" inputmode="numeric" required>
+            </div>
+            <div class="field">
+              <label for="domestic_price">Harga jual domestik (Rp, opsional)</label>
+              <input id="domestic_price" name="domestic_price" type="number" min="0"
+                step="1" inputmode="numeric">
+              <span class="hint">Isi 0 untuk melewati perbandingan domestik.</span>
+            </div>
+            <div class="field">
+              <label for="domestic_fee_pct">Komisi platform domestik (%)</label>
+              <input id="domestic_fee_pct" name="domestic_fee_pct" type="number" min="0"
+                max="60" step="0.1" inputmode="decimal">
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn primary" id="analyze-btn" type="submit">Hitung harga ekspor</button>
+            <button class="btn ghost" id="example-btn" type="button">Muat contoh</button>
+            <button class="btn ghost" id="csv-btn" type="button" disabled>Unduh CSV</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <aside>
+      <section class="card raised">
+        <div class="verdict muted" id="verdict" aria-live="polite">
+          <div class="verdict-label" id="verdict-label">Belum dihitung</div>
+          <div class="verdict-note" id="verdict-note">Isi data lalu tekan Hitung harga ekspor.</div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="k">Laba per pesanan</div>
+            <div class="v" id="stat-profit">Rp 0</div>
+            <div class="s" id="stat-profit-sub">Setelah semua biaya</div>
+          </div>
+          <div class="stat">
+            <div class="k">Margin bersih</div>
+            <div class="v" id="stat-margin">0%</div>
+            <div class="s" id="stat-margin-sub">Target 0%</div>
+          </div>
+          <div class="stat">
+            <div class="k">Harga target</div>
+            <div class="v" id="stat-target">0</div>
+            <div class="s" id="stat-target-sub">Untuk mencapai target margin</div>
+          </div>
+          <div class="stat">
+            <div class="k">Buffer kurs</div>
+            <div class="v" id="stat-buffer">0%</div>
+            <div class="s" id="stat-buffer-sub">Sebelum laba habis</div>
+          </div>
+        </div>
+
+        <div class="mini">
+          <div class="mini-row">
+            <span class="k">Omzet per pesanan</span>
+            <span class="v" id="mini-revenue">Rp 0</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Komisi, pembayaran, afiliasi</span>
+            <span class="v" id="mini-fees">Rp 0</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Cadangan retur</span>
+            <span class="v" id="mini-return">Rp 0</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Bea masuk ditanggung seller</span>
+            <span class="v" id="mini-import">Rp 0</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Ongkir internasional</span>
+            <span class="v" id="mini-shipping">Rp 0</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">HPP, kemasan, ongkir domestik, iklan</span>
+            <span class="v" id="mini-product">Rp 0</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Berat tagih</span>
+            <span class="v" id="mini-weight">0 kg</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Laba bulanan ekspor</span>
+            <span class="v" id="mini-monthly">Rp 0</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Patokan harga</h2>
+        <p class="sub">Harga dalam mata uang tujuan dan rupiah.</p>
+        <div class="mini">
+          <div class="mini-row">
+            <span class="k">Harga sekarang</span>
+            <span class="v" id="price-current">-</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Harga impas</span>
+            <span class="v" id="price-break-even">-</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Harga target</span>
+            <span class="v" id="price-target">-</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Selisih ke harga target</span>
+            <span class="v" id="price-gap">-</span>
+          </div>
+          <div class="mini-row">
+            <span class="k">Kurs impas</span>
+            <span class="v" id="price-fx-break-even">-</span>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card" id="domestic-card" hidden>
+    <div class="section-head">
+      <div>
+        <h2>Ekspor atau domestik</h2>
+        <p class="sub">Perbandingan memakai HPP, kemasan, ongkir domestik, iklan, dan
+          cadangan retur yang sama.</p>
+      </div>
+      <span class="pill" id="best-channel">Belum dibandingkan</span>
+    </div>
+    <div class="split">
+      <div class="split-card" id="export-split">
+        <div class="k">Ekspor per pesanan</div>
+        <div class="v" id="dom-export-net">Rp 0</div>
+        <div class="s" id="dom-export-note">Margin 0%</div>
+      </div>
+      <div class="split-card" id="domestic-split">
+        <div class="k">Domestik per pesanan</div>
+        <div class="v" id="dom-domestic-net">Rp 0</div>
+        <div class="s" id="dom-domestic-note">Margin 0%</div>
+      </div>
+    </div>
+    <div class="mini">
+      <div class="mini-row">
+        <span class="k">Harga domestik</span>
+        <span class="v" id="dom-price">-</span>
+      </div>
+      <div class="mini-row">
+        <span class="k">Harga impas domestik</span>
+        <span class="v" id="dom-break-even">-</span>
+      </div>
+      <div class="mini-row">
+        <span class="k">Harga target domestik</span>
+        <span class="v" id="dom-target">-</span>
+      </div>
+      <div class="mini-row">
+        <span class="k">Laba bulanan domestik</span>
+        <span class="v" id="dom-monthly">Rp 0</span>
+      </div>
+      <div class="mini-row">
+        <span class="k">Selisih laba bulanan</span>
+        <span class="v" id="dom-diff">Rp 0</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card table-card">
+    <div class="section-head">
+      <div>
+        <h2>Skenario kurs</h2>
+        <p class="sub">Harga jual tetap, kurs berubah -10% sampai +10%.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Perubahan kurs</th>
+            <th class="num">Kurs</th>
+            <th class="num">Omzet</th>
+            <th class="num">Laba</th>
+            <th class="num">Margin</th>
+            <th class="num">Selisih laba</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="scenario-body">
+          <tr><td colspan="7" class="muted">Belum ada hasil.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Skenario menunjukkan arah dampak kurs, bukan ramalan arah kurs.</p>
+  </section>
+
+  <section class="card">
+    <h2>Rekomendasi</h2>
+    <p class="sub">Angka yang bisa langsung dipakai untuk meninjau harga dan biaya.</p>
+    <div class="list" id="recommendations"></div>
+  </section>
+
+  <section class="card" id="warnings-card" hidden>
+    <h2>Peringatan</h2>
+    <p class="sub">Hal yang perlu dicek sebelum menambah volume atau menurunkan harga.</p>
+    <div class="list" id="warnings"></div>
+  </section>
+
+  <section class="card">
+    <h2>Catatan perhitungan</h2>
+    <div class="list" id="assumptions"></div>
+  </section>
+
+  <p class="footer" id="footer-note"></p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var FIELD_IDS = [
+    'product_label', 'destination_country', 'currency_code', 'fx_rate',
+    'selling_price_foreign', 'unit_cost', 'packaging_cost',
+    'domestic_shipping_cost', 'intl_shipping_per_kg', 'intl_fixed_fee',
+    'weight_grams', 'platform_fee_pct', 'payment_fee_pct', 'affiliate_fee_pct',
+    'ads_cost_per_order', 'import_tax_pct', 'return_reserve_pct',
+    'target_margin_pct', 'orders_per_month', 'domestic_price',
+    'domestic_fee_pct'
+  ];
+
+  var FALLBACK_META = {
+    fx_scenario_changes: [-10, -5, 0, 5, 10],
+    assumptions: [
+      'Perhitungan dilakukan per pesanan berisi satu unit.',
+      'Kurs adalah rupiah per satu unit mata uang tujuan dan diisi manual.',
+      'Komisi, biaya pembayaran, afiliasi, dan cadangan retur dihitung dari omzet kotor.',
+      'Cadangan retur adalah perkiraan biaya retur dan refund, bukan tingkat retur.',
+      'Ongkir internasional memakai berat tagih yang dibulatkan ke atas per 0,1 kg.',
+      'Bea masuk dan pajak tujuan dihitung dari harga jual sebagai penyederhanaan.',
+      'Jika ditanggung pembeli, bea masuk tidak masuk biaya seller.',
+      'Harga impas adalah harga saat laba nol.',
+      'Harga target adalah harga saat margin mencapai target.',
+      'Pembanding domestik memakai biaya produk dan retur yang sama.',
+      'Skenario kurs mengubah kurs dan menganggap harga jual tetap.',
+      'Belum termasuk pajak penghasilan, gaji tetap, dan biaya gudang.'
+    ],
+    scope_note: 'Tool membantu menyusun harga ekspor dan membandingkannya dengan domestik.',
+    disclaimer: 'Angka adalah estimasi dari input Anda. Cocokkan dengan dokumen resmi.'
+  };
+
+  var FALLBACK_EXAMPLE = {
+    product_label: 'Blouse linen wanita',
+    destination_country: 'Malaysia',
+    currency_code: 'MYR',
+    fx_rate: 3650,
+    selling_price_foreign: 89.9,
+    unit_cost: 65000,
+    packaging_cost: 3500,
+    domestic_shipping_cost: 12000,
+    intl_shipping_per_kg: 185000,
+    intl_fixed_fee: 8000,
+    weight_grams: 350,
+    platform_fee_pct: 12,
+    payment_fee_pct: 2.5,
+    affiliate_fee_pct: 3,
+    ads_cost_per_order: 18000,
+    import_tax_pct: 10,
+    import_tax_borne_by_seller: false,
+    return_reserve_pct: 4,
+    target_margin_pct: 25,
+    orders_per_month: 120,
+    domestic_price: 189000,
+    domestic_fee_pct: 8
+  };
+
+  var state = {
+    meta: null,
+    example: null,
+    result: null,
+    toastTimer: null
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function formatNumber(value) {
+    return new Intl.NumberFormat('id-ID').format(Math.round(Number(value) || 0));
+  }
+
+  function formatRupiah(value) {
+    var number = Number(value) || 0;
+    var sign = number < 0 ? '-Rp ' : 'Rp ';
+    return sign + formatNumber(Math.abs(number));
+  }
+
+  function formatDecimal(value) {
+    return new Intl.NumberFormat('id-ID', {
+      maximumFractionDigits: 2
+    }).format(Number(value) || 0);
+  }
+
+  function formatPercent(value) {
+    return formatDecimal(value) + '%';
+  }
+
+  function formatForeign(value, code) {
+    if (value === null || value === undefined) return '-';
+    var number = new Intl.NumberFormat('id-ID', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(Number(value) || 0);
+    return number + ' ' + (code || '');
+  }
+
+  function showToast(message) {
+    var toast = $('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(function () {
+      toast.classList.remove('show');
+    }, 3400);
+  }
+
+  function setVerdict(level, label, note) {
+    var box = $('verdict');
+    box.className = 'verdict ' + level;
+    $('verdict-label').textContent = label;
+    $('verdict-note').textContent = note;
+  }
+
+  function renderList(container, items, dotClass) {
+    container.textContent = '';
+    items.forEach(function (text) {
+      var row = document.createElement('div');
+      row.className = 'list-item';
+      var dot = document.createElement('span');
+      dot.className = 'dot' + (dotClass ? ' ' + dotClass : '');
+      var span = document.createElement('span');
+      span.textContent = text;
+      row.appendChild(dot);
+      row.appendChild(span);
+      container.appendChild(row);
+    });
+  }
+
+  function pillClass(status) {
+    if (status === 'healthy') return 'ok';
+    if (status === 'below_target') return 'signal';
+    if (status === 'loss') return 'ember';
+    return '';
+  }
+
+  function fillForm(data) {
+    FIELD_IDS.forEach(function (id) {
+      if (data[id] === undefined || data[id] === null) return;
+      $(id).value = data[id];
+    });
+    $('import_tax_borne_by_seller').checked = !!data.import_tax_borne_by_seller;
+  }
+
+  function readNumber(id) {
+    var text = $(id).value.trim();
+    if (text === '') return null;
+    return Number(text);
+  }
+
+  function readForm() {
+    var payload = {
+      product_label: $('product_label').value,
+      destination_country: $('destination_country').value,
+      currency_code: $('currency_code').value.toUpperCase(),
+      import_tax_borne_by_seller: $('import_tax_borne_by_seller').checked
+    };
+    FIELD_IDS.forEach(function (id) {
+      if (id === 'product_label' || id === 'destination_country' ||
+          id === 'currency_code') {
+        return;
+      }
+      payload[id] = readNumber(id);
+    });
+    return payload;
+  }
+
+  function render(result) {
+    state.result = result;
+    var order = result.order;
+    var pricing = result.pricing;
+    var fx = result.fx;
+    var summary = result.summary;
+    var currency = result.input.currency_code;
+
+    setVerdict(result.verdict.level, result.verdict.label, result.verdict.note);
+
+    var profitNode = $('stat-profit');
+    profitNode.textContent = formatRupiah(order.net_profit);
+    profitNode.className = 'v ' + (order.net_profit < 0 ? 'bad' :
+      order.net_profit > 0 ? 'good' : '');
+    $('stat-profit-sub').textContent = formatNumber(result.monthly.orders_per_month) +
+      ' pesanan per bulan';
+
+    var marginNode = $('stat-margin');
+    marginNode.textContent = order.margin_pct === null ? '-' :
+      formatPercent(order.margin_pct);
+    marginNode.className = 'v ' + (order.margin_pct === null ? '' :
+      order.margin_pct < result.input.target_margin_pct ? 'bad' : 'good');
+    $('stat-margin-sub').textContent = 'Target ' +
+      formatPercent(result.input.target_margin_pct);
+
+    $('stat-target').textContent = formatForeign(
+      pricing.recommended_price_foreign, currency
+    );
+    $('stat-target-sub').textContent = 'Impas ' +
+      formatForeign(pricing.break_even_price_foreign, currency);
+
+    var bufferNode = $('stat-buffer');
+    bufferNode.textContent = fx.buffer_pct === null ? '-' : formatPercent(fx.buffer_pct);
+    bufferNode.className = 'v ' + (fx.buffer_pct === null ? '' :
+      fx.buffer_pct < 5 ? 'bad' : 'good');
+    $('stat-buffer-sub').textContent = 'Kurs impas ' +
+      formatRupiah(fx.break_even_rate) + ' per ' + currency;
+
+    $('mini-revenue').textContent = formatRupiah(order.gross_revenue_idr);
+    $('mini-fees').textContent = formatRupiah(order.total_fees);
+    $('mini-return').textContent = formatRupiah(order.return_reserve);
+    $('mini-import').textContent = formatRupiah(order.import_tax);
+    $('mini-shipping').textContent = formatRupiah(order.intl_shipping);
+    $('mini-product').textContent = formatRupiah(
+      order.unit_cost + order.packaging_cost + order.domestic_shipping +
+      order.ads_cost
+    );
+    $('mini-weight').textContent = formatDecimal(order.chargeable_weight_kg) + ' kg';
+    var monthlyNode = $('mini-monthly');
+    monthlyNode.textContent = formatRupiah(result.monthly.export_net_profit_idr);
+    monthlyNode.className = 'v' +
+      (result.monthly.export_net_profit_idr < 0 ? ' neg' : '');
+
+    $('price-current').textContent = formatForeign(
+      pricing.current_price_foreign, currency
+    ) + ' / ' + formatRupiah(pricing.current_price_idr);
+    $('price-break-even').textContent = formatForeign(
+      pricing.break_even_price_foreign, currency
+    ) + ' / ' + formatRupiah(pricing.break_even_price_idr);
+    $('price-target').textContent = formatForeign(
+      pricing.recommended_price_foreign, currency
+    ) + ' / ' + formatRupiah(pricing.target_price_idr);
+    $('price-gap').textContent = pricing.price_gap_foreign === null ? '-' :
+      formatForeign(pricing.price_gap_foreign, currency) +
+      ' (' + formatPercent(pricing.price_gap_pct) + ')';
+    $('price-fx-break-even').textContent = fx.break_even_rate === null ? '-' :
+      formatRupiah(fx.break_even_rate) + ' per ' + currency;
+
+    renderDomestic(result);
+    renderScenarios(result);
+    renderList($('recommendations'), result.recommendations);
+    $('warnings-card').hidden = result.warnings.length === 0;
+    renderList($('warnings'), result.warnings, 'warn');
+
+    $('assumptions').textContent = '';
+    result.assumptions.forEach(function (text) {
+      var row = document.createElement('div');
+      row.className = 'list-item';
+      var dot = document.createElement('span');
+      dot.className = 'dot';
+      var span = document.createElement('span');
+      span.textContent = text;
+      row.appendChild(dot);
+      row.appendChild(span);
+      $('assumptions').appendChild(row);
+    });
+
+    $('footer-note').textContent = result.scope_note + ' ' + result.disclaimer;
+    $('csv-btn').disabled = false;
+  }
+
+  function renderDomestic(result) {
+    var card = $('domestic-card');
+    if (!result.domestic) {
+      card.hidden = true;
+      return;
+    }
+
+    card.hidden = false;
+    var domestic = result.domestic;
+    var diff = result.monthly.export_vs_domestic_idr;
+
+    $('best-channel').textContent = result.summary.best_channel_label;
+    $('best-channel').className = 'pill ' + (result.summary.best_channel === 'export'
+      ? 'ok' : result.summary.best_channel === 'domestic' ? 'ember' : '');
+
+    $('dom-export-net').textContent = formatRupiah(result.order.net_profit);
+    $('dom-export-note').textContent = result.order.margin_pct === null
+      ? 'Margin belum bisa dihitung'
+      : 'Margin ' + formatPercent(result.order.margin_pct);
+    $('dom-domestic-net').textContent = formatRupiah(domestic.net_profit);
+    $('dom-domestic-note').textContent = 'Margin ' +
+      formatPercent(domestic.margin_pct);
+
+    $('export-split').className = 'split-card' +
+      (result.summary.best_channel === 'export' ? ' win better' : '');
+    $('domestic-split').className = 'split-card' +
+      (result.summary.best_channel === 'domestic' ? ' win better' : '');
+
+    $('dom-price').textContent = formatRupiah(domestic.price);
+    $('dom-break-even').textContent = formatRupiah(domestic.break_even_price);
+    $('dom-target').textContent = formatRupiah(domestic.target_price);
+    $('dom-monthly').textContent = formatRupiah(
+      result.monthly.domestic_net_profit_idr
+    );
+    var diffNode = $('dom-diff');
+    diffNode.textContent = diff === null ? '-' : formatRupiah(diff);
+    diffNode.className = 'v' + (diff !== null && diff < 0 ? ' neg' : '');
+  }
+
+  function renderScenarios(result) {
+    var body = $('scenario-body');
+    body.textContent = '';
+    var currency = result.input.currency_code;
+    result.fx.scenarios.forEach(function (scenario) {
+      var row = document.createElement('tr');
+      var label = scenario.is_actual ? 'Sekarang' :
+        (scenario.fx_change_pct > 0 ? '+' : '') + scenario.fx_change_pct + '%';
+      var values = [
+        label,
+        formatNumber(scenario.fx_rate),
+        formatRupiah(scenario.gross_revenue_idr),
+        formatRupiah(scenario.net_profit),
+        scenario.margin_pct === null ? '-' : formatPercent(scenario.margin_pct),
+        (scenario.profit_delta > 0 ? '+' : '') + formatRupiah(scenario.profit_delta)
+      ];
+      values.forEach(function (value, index) {
+        var cell = document.createElement('td');
+        cell.textContent = value;
+        if (index > 0) cell.className = 'num';
+        row.appendChild(cell);
+      });
+      var statusCell = document.createElement('td');
+      var pill = document.createElement('span');
+      pill.className = 'pill ' + (scenario.is_actual ? 'actual' :
+        pillClass(scenario.status));
+      pill.textContent = scenario.is_actual
+        ? scenario.status_label + ' (aktual)'
+        : scenario.status_label;
+      statusCell.appendChild(pill);
+      row.appendChild(statusCell);
+      body.appendChild(row);
+    });
+    $('scenario-body').setAttribute('aria-label', 'Skenario kurs ' + currency);
+  }
+
+  async function runAnalysis() {
+    var button = $('analyze-btn');
+    button.disabled = true;
+    button.textContent = 'Menghitung...';
+    try {
+      var response = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(readForm())
+      });
+      var body = await response.json();
+      if (!response.ok) throw new Error(body.error || 'Perhitungan gagal.');
+      render(body);
+    } catch (error) {
+      showToast(error.message || 'Perhitungan gagal.');
+      setVerdict('ember', 'Input belum valid', error.message || 'Periksa kembali data.');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Hitung harga ekspor';
+    }
+  }
+
+  async function downloadCsv() {
+    try {
+      var response = await fetch('/api/export', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(readForm())
+      });
+      if (!response.ok) {
+        var body = await response.json();
+        throw new Error(body.error || 'Ekspor CSV gagal.');
+      }
+      var blob = await response.blob();
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'kalkulator-harga-ekspor-' +
+        new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV diunduh.');
+    } catch (error) {
+      showToast(error.message || 'Ekspor CSV gagal.');
+    }
+  }
+
+  async function loadMetaAndExample() {
+    try {
+      var responses = await Promise.all([
+        fetch('/api/meta'),
+        fetch('/api/example')
+      ]);
+      if (!responses[0].ok || !responses[1].ok) throw new Error('offline');
+      state.meta = await responses[0].json();
+      state.example = await responses[1].json();
+    } catch (error) {
+      state.meta = FALLBACK_META;
+      state.example = FALLBACK_EXAMPLE;
+    }
+    state.meta = state.meta || FALLBACK_META;
+    state.example = state.example || FALLBACK_EXAMPLE;
+    fillForm(state.example);
+    await runAnalysis();
+  }
+
+  function bindEvents() {
+    $('theme-btn').addEventListener('click', function () {
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+
+    $('form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!$('form').checkValidity()) {
+        $('form').reportValidity();
+        showToast('Periksa kembali angka yang ditandai.');
+        return;
+      }
+      runAnalysis();
+    });
+
+    $('example-btn').addEventListener('click', function () {
+      fillForm(state.example || FALLBACK_EXAMPLE);
+      runAnalysis();
+      showToast('Contoh dimuat.');
+    });
+
+    $('csv-btn').addEventListener('click', downloadCsv);
+
+    $('currency_code').addEventListener('input', function (event) {
+      event.target.value = event.target.value.toUpperCase().replace(/[^A-Z]/g, '');
+    });
+  }
+
+  bindEvents();
+  loadMetaAndExample();
+})();
+</script>
+</body>
+</html>
