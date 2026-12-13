@@ -1,0 +1,6 @@
+[package]
+name = "kalkulator-titik-impas-toko"
+version = "0.1.0"
+edition = "2021"
+description = "Monthly fixed cost break-even planner for Indonesian marketplace sellers"
+license = "MIT"
