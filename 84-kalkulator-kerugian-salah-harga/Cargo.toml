@@ -1,0 +1,6 @@
+[package]
+name = "kalkulator-kerugian-salah-harga"
+version = "0.1.0"
+edition = "2021"
+description = "Cash loss, recovery orders and cancellation trade-off for a wrongly set low price"
+license = "MIT"
