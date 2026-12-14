@@ -90,6 +90,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 82 | [82-kalkulator-harga-ekspor](82-kalkulator-harga-ekspor/) | Web | Node.js + Express | Calculate cross-border selling price after currency, fees, international shipping, import tax, returns, and compare with domestic profit |
 | 83 | [83-kalkulator-biaya-kemasan](83-kalkulator-biaya-kemasan/) | CLI | Go | Compare packaging material cost against transit damage cost, with monthly savings, break-even damage rate, and packaging budget |
 | 84 | [84-kalkulator-kerugian-salah-harga](84-kalkulator-kerugian-salah-harga/) | CLI | Rust | Calculate cash loss from a wrongly set low price, recovery orders, cancel versus honor cost, and safe discount limit |
+| 85 | [85-kalkulator-hpp-rata-rata](85-kalkulator-hpp-rata-rata/) | CLI | Python | Calculate moving average inventory cost, COGS, gross margin, ending stock value, minimum price, and FIFO comparison |
 
 ## Checks
 
