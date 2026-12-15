@@ -91,6 +91,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 83 | [83-kalkulator-biaya-kemasan](83-kalkulator-biaya-kemasan/) | CLI | Go | Compare packaging material cost against transit damage cost, with monthly savings, break-even damage rate, and packaging budget |
 | 84 | [84-kalkulator-kerugian-salah-harga](84-kalkulator-kerugian-salah-harga/) | CLI | Rust | Calculate cash loss from a wrongly set low price, recovery orders, cancel versus honor cost, and safe discount limit |
 | 85 | [85-kalkulator-hpp-rata-rata](85-kalkulator-hpp-rata-rata/) | CLI | Python | Calculate moving average inventory cost, COGS, gross margin, ending stock value, minimum price, and FIFO comparison |
+| 86 | [86-pemeriksa-kata-terlarang](86-pemeriksa-kata-terlarang/) | Extension | Manifest V3 | Check listing titles and descriptions for risky claims, outside contact, and counterfeit wording before upload |
 
 ## Checks
 
