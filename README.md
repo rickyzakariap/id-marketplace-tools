@@ -93,6 +93,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 85 | [85-kalkulator-hpp-rata-rata](85-kalkulator-hpp-rata-rata/) | CLI | Python | Calculate moving average inventory cost, COGS, gross margin, ending stock value, minimum price, and FIFO comparison |
 | 86 | [86-pemeriksa-kata-terlarang](86-pemeriksa-kata-terlarang/) | Extension | Manifest V3 | Check listing titles and descriptions for risky claims, outside contact, and counterfeit wording before upload |
 | 87 | [87-kalkulator-retur-supplier](87-kalkulator-retur-supplier/) | CLI | Go | Calculate supplier return claims for defective stock: expected recovery, net loss, break-even approval rate, and sell-as-defect price |
+| 88 | [88-kalkulator-alokasi-stok](88-kalkulator-alokasi-stok/) | CLI | Go | Allocate limited stock across marketplaces by sales velocity, minimum display stock, and buffer days with per-channel status |
 
 ## Checks
 
