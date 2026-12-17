@@ -92,6 +92,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 84 | [84-kalkulator-kerugian-salah-harga](84-kalkulator-kerugian-salah-harga/) | CLI | Rust | Calculate cash loss from a wrongly set low price, recovery orders, cancel versus honor cost, and safe discount limit |
 | 85 | [85-kalkulator-hpp-rata-rata](85-kalkulator-hpp-rata-rata/) | CLI | Python | Calculate moving average inventory cost, COGS, gross margin, ending stock value, minimum price, and FIFO comparison |
 | 86 | [86-pemeriksa-kata-terlarang](86-pemeriksa-kata-terlarang/) | Extension | Manifest V3 | Check listing titles and descriptions for risky claims, outside contact, and counterfeit wording before upload |
+| 87 | [87-kalkulator-retur-supplier](87-kalkulator-retur-supplier/) | CLI | Go | Calculate supplier return claims for defective stock: expected recovery, net loss, break-even approval rate, and sell-as-defect price |
 
 ## Checks
 
