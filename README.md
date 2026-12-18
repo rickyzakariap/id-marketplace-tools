@@ -94,6 +94,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 86 | [86-pemeriksa-kata-terlarang](86-pemeriksa-kata-terlarang/) | Extension | Manifest V3 | Check listing titles and descriptions for risky claims, outside contact, and counterfeit wording before upload |
 | 87 | [87-kalkulator-retur-supplier](87-kalkulator-retur-supplier/) | CLI | Go | Calculate supplier return claims for defective stock: expected recovery, net loss, break-even approval rate, and sell-as-defect price |
 | 88 | [88-kalkulator-alokasi-stok](88-kalkulator-alokasi-stok/) | CLI | Go | Allocate limited stock across marketplaces by sales velocity, minimum display stock, and buffer days with per-channel status |
+| 89 | [89-kalkulator-asuransi-pengiriman](89-kalkulator-asuransi-pengiriman/) | CLI | Rust | Decide whether shipping insurance pays off: premium, expected claims, break-even risk, and monthly cost comparison |
 
 ## Checks
 

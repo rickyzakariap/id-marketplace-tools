@@ -1,0 +1,6 @@
+[package]
+name = "kalkulator-asuransi-pengiriman"
+version = "0.1.0"
+edition = "2021"
+description = "Shipping insurance break-even calculator for marketplace sellers"
+license = "MIT"
