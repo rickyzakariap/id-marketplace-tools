@@ -95,6 +95,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 87 | [87-kalkulator-retur-supplier](87-kalkulator-retur-supplier/) | CLI | Go | Calculate supplier return claims for defective stock: expected recovery, net loss, break-even approval rate, and sell-as-defect price |
 | 88 | [88-kalkulator-alokasi-stok](88-kalkulator-alokasi-stok/) | CLI | Go | Allocate limited stock across marketplaces by sales velocity, minimum display stock, and buffer days with per-channel status |
 | 89 | [89-kalkulator-asuransi-pengiriman](89-kalkulator-asuransi-pengiriman/) | CLI | Rust | Decide whether shipping insurance pays off: premium, expected claims, break-even risk, and monthly cost comparison |
+| 90 | [90-kalkulator-biaya-setor-paket](90-kalkulator-biaya-setor-paket/) | CLI | Python | Compare self drop-off vs courier pickup: fuel, parking, toll, time value, per-package cost, break-even, and time value scenarios |
 
 ## Checks
 
