@@ -97,6 +97,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 89 | [89-kalkulator-asuransi-pengiriman](89-kalkulator-asuransi-pengiriman/) | CLI | Rust | Decide whether shipping insurance pays off: premium, expected claims, break-even risk, and monthly cost comparison |
 | 90 | [90-kalkulator-biaya-setor-paket](90-kalkulator-biaya-setor-paket/) | CLI | Python | Compare self drop-off vs courier pickup: fuel, parking, toll, time value, per-package cost, break-even, and time value scenarios |
 | 91 | [91-pemeriksa-kesiapan-tutup-toko](91-pemeriksa-kesiapan-tutup-toko/) | Extension | Manifest V3 | Check temporary store closure readiness, lost profit, saved cost, recovery target, and action timeline |
+| 92 | [92-pembuat-ekspor-update-massal](92-pembuat-ekspor-update-massal/) | Web | Node.js + Express | Build bulk price and stock update CSV with SKU validation, break-even price, margin guard, and safe-only export |
 
 ## Checks
 

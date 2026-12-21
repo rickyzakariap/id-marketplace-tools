@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pembuat Ekspor Update Massal</title>
+<script>
+  try {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Inter:wght@300..700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink-rgb: 23, 24, 26;
+
+  --bg: #ffffff;
+  --surface: #f7f7f6;
+  --surface-2: #f1f1f0;
+  --surface-3: #ecebe7;
+  --elev: #ffffff;
+
+  --ink: #17181a;
+  --ink-2: #3c3b37;
+  --ink-3: #5c5b56;
+  --ink-4: #6f6e68;
+  --ink-5: #85847e;
+
+  --wash: rgba(23, 24, 26, 0.06);
+  --wash-hover: rgba(23, 24, 26, 0.09);
+  --rule: rgba(23, 24, 26, 0.16);
+  --line: rgba(23, 24, 26, 0.08);
+
+  --signal: #2231dd;
+  --ember: #b8431c;
+  --ok: #15803d;
+  --on-slab: #ffffff;
+  --slab: var(--ink);
+
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+
+  --font-head: "Google Sans", var(--font-ui);
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.3, 1.12, 0.4, 1);
+}
+
+html[data-theme="dark"] {
+  --ink-rgb: 255, 255, 255;
+
+  --bg: #000000;
+  --surface: #0f0f0f;
+  --surface-2: #181818;
+  --surface-3: #202020;
+  --elev: #202020;
+
+  --ink: #ffffff;
+  --ink-2: #b4b4b4;
+  --ink-3: #9a9a9a;
+  --ink-4: #828282;
+  --ink-5: #6b6b6b;
+
+  --wash: rgba(255, 255, 255, 0.06);
+  --wash-hover: rgba(255, 255, 255, 0.1);
+  --rule: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.08);
+
+  --signal: #3aa9ff;
+  --ember: #ff7a4d;
+  --ok: #34d17a;
+  --on-slab: #000000;
+  --slab: var(--ink);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.55;
+  padding: 28px 20px 64px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 1180px; margin: 0 auto; }
+
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.brand { display: flex; gap: 16px; align-items: flex-start; }
+
+.mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background: var(--slab);
+  color: var(--on-slab);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  flex: none;
+}
+
+.eyebrow {
+  color: var(--ink-4);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+h1 {
+  font-family: var(--font-head);
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  color: var(--ink-3);
+  max-width: 760px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+.theme {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--ink-2);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 140ms var(--ease-pop), transform 140ms var(--ease-pop);
+}
+.theme:hover { background: var(--wash-hover); transform: scale(1.04); }
+.theme:active { transform: scale(0.96); }
+.theme svg { width: 17px; height: 17px; }
+.theme .moon { display: none; }
+html[data-theme="dark"] .theme .sun { display: none; }
+html[data-theme="dark"] .theme .moon { display: block; }
+
+.card {
+  background: var(--wash);
+  border-radius: 28px;
+  padding: 24px;
+  animation: rise 0.62s var(--ease-out) both;
+}
+.card + .card { margin-top: 18px; }
+.card.raised {
+  background:
+    radial-gradient(58% 52% at 18% 24%, rgba(var(--ink-rgb), 0.085), transparent 62%),
+    radial-gradient(66% 50% at 54% 88%, rgba(var(--ink-rgb), 0.075), transparent 64%),
+    var(--wash);
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 18px;
+  align-items: start;
+  margin-bottom: 18px;
+  animation-delay: 20ms;
+}
+.intro p { color: var(--ink-2); font-size: 14px; margin-top: 8px; }
+.intro strong { color: var(--ink); font-weight: 500; }
+.intro-note {
+  background: var(--surface-2);
+  border-radius: 20px;
+  padding: 16px;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.intro-note strong { color: var(--ink); font-weight: 500; }
+.formula {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin-top: 10px;
+  color: var(--ink-2);
+  overflow-x: auto;
+}
+.scope-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.scope-chip {
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+.scope-chip.in { color: var(--ok); }
+.scope-chip.out { color: var(--ember); }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+  gap: 18px;
+  align-items: start;
+}
+.layout main > .card { animation-delay: 70ms; }
+.layout aside > .card { animation-delay: 130ms; }
+
+.section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+h2 {
+  font-family: var(--font-head);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+h3 {
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin-top: 20px;
+}
+.sub { color: var(--ink-4); font-size: 13px; margin-top: 4px; }
+.muted { color: var(--ink-4); }
+
+.badge {
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  flex: none;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.span-2 { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+
+label {
+  color: var(--ink-4);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+input, select, textarea {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 14px;
+  min-height: 40px;
+}
+textarea {
+  min-height: 190px;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  white-space: pre;
+  overflow-x: auto;
+}
+input[type="number"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+input:focus, select:focus, textarea:focus, button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px rgba(var(--ink-rgb), 0.35);
+}
+input::placeholder, textarea::placeholder { color: var(--ink-5); }
+.hint { color: var(--ink-4); font-size: 12px; line-height: 1.45; }
+.table-help {
+  margin-top: 14px;
+  background: var(--surface-2);
+  border-radius: 20px;
+  padding: 14px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.table-help code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 4px;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  flex: none;
+  accent-color: var(--slab);
+}
+.check label { color: var(--ink-2); font-size: 13px; font-weight: 400; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 0 18px;
+  min-height: 42px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-pop), background 140ms var(--ease-out);
+}
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary { background: var(--slab); color: var(--on-slab); flex: 1 1 180px; }
+.btn.ghost { background: var(--wash); color: var(--ink-2); }
+.btn.ghost:hover:not(:disabled) { background: var(--wash-hover); }
+.btn.small { min-height: 34px; padding: 0 13px; font-size: 13px; }
+
+.verdict {
+  border-radius: 20px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--rule);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.verdict.ok { border-left-color: var(--ok); }
+.verdict.signal { border-left-color: var(--signal); }
+.verdict.ember { border-left-color: var(--ember); }
+.verdict-label { font-size: 15px; font-weight: 500; }
+.verdict-note { color: var(--ink-3); font-size: 13px; margin-top: 4px; line-height: 1.55; }
+.verdict.ok .verdict-label { color: var(--ok); }
+.verdict.signal .verdict-label { color: var(--signal); }
+.verdict.ember .verdict-label { color: var(--ember); }
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.stat {
+  background: var(--elev);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 14px;
+  min-width: 0;
+}
+.stat .k { color: var(--ink-4); font-size: 12px; line-height: 1.35; }
+.stat .v {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(17px, 2.3vw, 22px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.stat .v.good { color: var(--ok); }
+.stat .v.bad { color: var(--ember); }
+.stat .v.warn { color: var(--signal); }
+.stat .s { color: var(--ink-4); font-size: 11.5px; margin-top: 3px; }
+
+.mini { margin-top: 16px; }
+.mini-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.mini-row:last-child { border-bottom: 0; }
+.mini-row .k { color: var(--ink-3); }
+.mini-row .v {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.mini-row .v.neg { color: var(--ember); }
+
+.list { display: flex; flex-direction: column; gap: 2px; }
+.list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.55;
+  animation: rise 0.62s var(--ease-out) both;
+}
+.list-item:last-child { border-bottom: 0; }
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--ink-4);
+  flex: none;
+  margin-top: 7px;
+}
+.dot.ok { background: var(--ok); }
+.dot.warn { background: var(--signal); }
+.dot.bad { background: var(--ember); }
+
+.table-card { margin-top: 18px; animation-delay: 190ms; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left;
+  color: var(--ink-4);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: 0; }
+.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.sku { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+.cell-note { color: var(--ink-4); font-size: 12px; line-height: 1.45; min-width: 160px; }
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11.5px;
+  font-weight: 500;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.pill.ok { color: var(--ok); }
+.pill.signal { color: var(--signal); }
+.pill.ember { color: var(--ember); }
+
+.empty { color: var(--ink-4); font-size: 13px; padding: 14px 0; }
+.error-table { margin-top: 18px; }
+
+.footer {
+  color: var(--ink-4);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 22px;
+  max-width: 900px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 20px);
+  background: var(--slab);
+  color: var(--on-slab);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+  z-index: 20;
+  max-width: calc(100vw - 40px);
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 920px) {
+  .layout, .intro { grid-template-columns: 1fr; }
+  .card { padding: 20px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 560px) {
+  body { padding: 20px 12px 56px; }
+  .grid-2, .grid-3, .stats { grid-template-columns: 1fr; }
+  header { gap: 10px; }
+  .brand { gap: 12px; }
+  .mark { width: 38px; height: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark" aria-hidden="true">92</div>
+      <div>
+        <div class="eyebrow">ID Marketplace Tools</div>
+        <h1>Pembuat Ekspor Update Massal</h1>
+        <p class="lede">
+          Ubah daftar SKU menjadi CSV update harga dan stok yang sudah dicek marginnya.
+          Deteksi harga di bawah impas, SKU duplikat, dan stok negatif sebelum ekspor
+          ke seller center.
+        </p>
+      </div>
+    </div>
+    <button class="theme" id="theme-btn" type="button" aria-label="Ganti tema terang atau gelap">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+      </svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M20 15.5A8.5 8.5 0 1 1 8.5 4 7 7 0 0 0 20 15.5z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <section class="card intro" aria-label="Ringkasan tool">
+    <div>
+      <h2>Cara kerja singkat</h2>
+      <p>
+        Tempel tabel produk dengan kolom <strong>sku, nama, stok, harga, hpp</strong>.
+        Tambahkan <strong>stok_baru</strong> atau <strong>harga_baru</strong> bila ingin
+        nilai tertentu, atau biarkan kosong agar memakai perubahan persen dan perubahan
+        stok di bawah.
+      </p>
+      <p>
+        Tool menghitung harga impas, harga target margin, laba per unit, dan status tiap
+        baris. Baris tidak valid dilewati dan tidak masuk CSV.
+      </p>
+      <div class="scope-grid">
+        <span class="scope-chip in">Validasi SKU dan angka</span>
+        <span class="scope-chip in">Cek margin per baris</span>
+        <span class="scope-chip in">Ekspor CSV siap salin</span>
+        <span class="scope-chip out">Tidak unggah ke seller center</span>
+      </div>
+    </div>
+    <div class="intro-note">
+      <strong>Rumus inti</strong>
+      <div class="formula">harga impas = (HPP + kemasan + iklan) / (1 - komisi)</div>
+      <div class="formula">harga target = biaya tetap / (1 - komisi - target margin)</div>
+      <div class="formula">laba unit = harga baru - komisi - biaya tetap</div>
+      <div class="scope-grid">
+        <span class="scope-chip">Mendukung koma, titik koma, dan tab</span>
+        <span class="scope-chip">Angka format Indonesia</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <main>
+      <section class="card" aria-labelledby="form-title">
+        <div class="section-head">
+          <div>
+            <h2 id="form-title">Pengaturan dan data produk</h2>
+            <p class="sub">Biaya berlaku sama untuk semua baris. Perubahan harga dan stok
+              dipakai saat kolom baru kosong.</p>
+          </div>
+          <span class="badge">Maks 1000 baris</span>
+        </div>
+
+        <form id="form" novalidate>
+          <div class="grid-3">
+            <div class="field">
+              <label for="fee_pct">Komisi platform (%)</label>
+              <input id="fee_pct" name="fee_pct" type="number" min="0" max="60"
+                step="0.1" value="8" required>
+            </div>
+            <div class="field">
+              <label for="target_margin_pct">Target margin (%)</label>
+              <input id="target_margin_pct" name="target_margin_pct" type="number"
+                min="0" max="90" step="0.1" value="20" required>
+            </div>
+            <div class="field">
+              <label for="rounding_mode">Pembulatan harga otomatis</label>
+              <select id="rounding_mode" name="rounding_mode">
+                <option value="none">Tanpa pembulatan</option>
+                <option value="seratus" selected>Ke atas kelipatan Rp 100</option>
+                <option value="sembilan_ratus">Ke atas akhiran 900</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top: 12px;">
+            <div class="field">
+              <label for="packaging_cost">Kemasan per unit (Rp)</label>
+              <input id="packaging_cost" name="packaging_cost" type="number" min="0"
+                step="1" value="2500" required>
+            </div>
+            <div class="field">
+              <label for="ads_cost">Iklan per unit (Rp)</label>
+              <input id="ads_cost" name="ads_cost" type="number" min="0"
+                step="1" value="1500" required>
+            </div>
+            <div class="field">
+              <label for="price_change_pct">Perubahan harga (%)</label>
+              <input id="price_change_pct" name="price_change_pct" type="number"
+                min="-95" max="500" step="0.1" value="5" required>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 12px;">
+            <div class="field">
+              <label for="stock_change">Perubahan stok (unit)</label>
+              <input id="stock_change" name="stock_change" type="number"
+                step="1" value="0" required>
+            </div>
+            <div class="field">
+              <span class="hint" style="margin-top: 19px;">Kolom stok_baru atau
+                harga_baru yang diisi akan menang atas perubahan massal.</span>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="table_text">Tabel produk (tempel dari spreadsheet)</label>
+            <textarea id="table_text" name="table_text" rows="9" spellcheck="false"
+              placeholder="sku,nama,stok,harga,hpp,stok_baru,harga_baru"></textarea>
+          </div>
+
+          <div class="table-help">
+            <strong>Aturan singkat:</strong> SKU unik, boleh huruf, angka, titik, garis
+            bawah, dan tanda hubung. Harga, stok, dan HPP bilangan bulat rupiah atau unit.
+            Angka seperti <code>Rp 129.000</code> atau <code>129.000</code> dibaca sebagai
+            seratus dua puluh sembilan ribu. Baris diawali <code>#</code> diabaikan.
+          </div>
+
+          <div class="actions">
+            <button class="btn primary" type="submit" id="analyze-btn">Hitung update</button>
+            <button class="btn ghost" type="button" id="example-btn">Muat contoh</button>
+            <label class="check">
+              <input type="checkbox" id="only_safe">
+              <span>Hanya baris aman saat ekspor</span>
+            </label>
+            <button class="btn ghost" type="button" id="csv-btn">Ekspor CSV</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <aside>
+      <section class="card raised" aria-labelledby="result-title">
+        <div class="section-head">
+          <div>
+            <h2 id="result-title">Hasil pemeriksaan</h2>
+            <p class="sub" id="result-sub">Menghitung data contoh.</p>
+          </div>
+          <span class="badge" id="status-badge">-</span>
+        </div>
+
+        <div class="verdict" id="verdict">
+          <div class="verdict-label" id="verdict-label">Memuat...</div>
+          <div class="verdict-note" id="verdict-note">Menyiapkan perhitungan.</div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="k">Produk valid</div>
+            <div class="v" id="stat-valid">-</div>
+            <div class="s" id="stat-total">-</div>
+          </div>
+          <div class="stat">
+            <div class="k">Aman</div>
+            <div class="v good" id="stat-safe">-</div>
+            <div class="s" id="stat-target">-</div>
+          </div>
+          <div class="stat">
+            <div class="k">Di bawah target</div>
+            <div class="v warn" id="stat-below-target">-</div>
+            <div class="s">Margin masih di bawah target</div>
+          </div>
+          <div class="stat">
+            <div class="k">Rugi</div>
+            <div class="v bad" id="stat-below-floor">-</div>
+            <div class="s">Harga di bawah impas</div>
+          </div>
+        </div>
+
+        <div class="mini" id="mini-summary"></div>
+
+        <h3>Peringatan</h3>
+        <div class="list" id="warnings"></div>
+
+        <h3>Rekomendasi</h3>
+        <div class="list" id="recommendations"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card table-card" aria-labelledby="rows-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rows-title">Rincian per SKU</h2>
+        <p class="sub">Harga baru, stok baru, margin, dan status siap unggah.</p>
+      </div>
+      <span class="badge" id="rows-badge">0 baris</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">SKU</th>
+            <th scope="col">Nama</th>
+            <th scope="col" class="num">Harga lama</th>
+            <th scope="col" class="num">Harga baru</th>
+            <th scope="col" class="num">Stok lama</th>
+            <th scope="col" class="num">Stok baru</th>
+            <th scope="col" class="num">Harga impas</th>
+            <th scope="col" class="num">Target margin</th>
+            <th scope="col" class="num">Margin</th>
+            <th scope="col" class="num">Laba/unit</th>
+            <th scope="col">Status</th>
+            <th scope="col">Catatan</th>
+          </tr>
+        </thead>
+        <tbody id="rows-body"></tbody>
+      </table>
+    </div>
+
+    <div id="invalid-wrap" class="error-table" hidden>
+      <h3>Baris tidak valid (tidak masuk CSV)</h3>
+      <div class="table-wrap" style="margin-top: 8px;">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" class="num">Baris</th>
+              <th scope="col">SKU</th>
+              <th scope="col">Masalah</th>
+            </tr>
+          </thead>
+          <tbody id="invalid-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer">
+    Hasil tool adalah estimasi dari input Anda, bukan laporan keuangan. Tool tidak
+    terhubung ke seller center dan tidak menyimpan data di server. Cocokkan nama kolom
+    CSV dengan template ekspor massal marketplace sebelum mengunggah.
+  </p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var FALLBACK_EXAMPLE = {
+    fee_pct: 8,
+    packaging_cost: 2500,
+    ads_cost: 1500,
+    target_margin_pct: 20,
+    price_change_pct: 5,
+    stock_change: 0,
+    rounding_mode: 'seratus',
+    table_text: [
+      'sku,nama,stok,harga,hpp,stok_baru,harga_baru',
+      'KAOS-POLO-M,Kaos Polo Basic,48,129000,62000,60,',
+      'KEMEJA-LINEN-L,Kemeja Linen,12,249000,135000,10,',
+      'TOTE-CANVAS,Tote Bag Kanvas,5,89000,66000,5,',
+      'TOPI-BORDIR-P,Topi Bordir Premium,30,65000,59000,0,'
+    ].join('\n')
+  };
+
+  var state = {
+    example: FALLBACK_EXAMPLE,
+    result: null
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function escapeHtml(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatNumber(value) {
+    return new Intl.NumberFormat('id-ID').format(Math.round(Number(value) || 0));
+  }
+
+  function formatRupiah(value) {
+    var number = Number(value) || 0;
+    var sign = number < 0 ? '-Rp ' : 'Rp ';
+    return sign + formatNumber(Math.abs(number));
+  }
+
+  function formatDecimal(value) {
+    return new Intl.NumberFormat('id-ID', {
+      maximumFractionDigits: 2
+    }).format(Number(value) || 0);
+  }
+
+  function formatPercent(value) {
+    if (value === null || value === undefined) return '-';
+    return formatDecimal(value) + '%';
+  }
+
+  var toastTimer = null;
+  function showToast(message) {
+    var node = $('toast');
+    node.textContent = message;
+    node.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      node.classList.remove('show');
+    }, 2600);
+  }
+
+  function fillForm(data) {
+    $('fee_pct').value = data.fee_pct;
+    $('target_margin_pct').value = data.target_margin_pct;
+    $('rounding_mode').value = data.rounding_mode;
+    $('packaging_cost').value = data.packaging_cost;
+    $('ads_cost').value = data.ads_cost;
+    $('price_change_pct').value = data.price_change_pct;
+    $('stock_change').value = data.stock_change;
+    $('table_text').value = data.table_text;
+  }
+
+  function readForm() {
+    return {
+      fee_pct: $('fee_pct').value,
+      target_margin_pct: $('target_margin_pct').value,
+      rounding_mode: $('rounding_mode').value,
+      packaging_cost: $('packaging_cost').value,
+      ads_cost: $('ads_cost').value,
+      price_change_pct: $('price_change_pct').value,
+      stock_change: $('stock_change').value,
+      table_text: $('table_text').value,
+      only_safe: $('only_safe').checked
+    };
+  }
+
+  function statusClass(status) {
+    if (status === 'safe' || status === 'siap') return 'ok';
+    if (status === 'below_target' || status === 'tipis') return 'signal';
+    return 'ember';
+  }
+
+  function renderSummary(result) {
+    var summary = result.summary;
+    var verdict = result.verdict;
+
+    $('result-sub').textContent =
+      'Diperbarui untuk ' + summary.valid_rows + ' baris valid.';
+    $('status-badge').textContent = summary.status_label;
+
+    var box = $('verdict');
+    box.className = 'verdict ' + (verdict.level === 'muted' ? '' : verdict.level);
+    $('verdict-label').textContent = verdict.label;
+    $('verdict-note').textContent = verdict.note;
+
+    $('stat-valid').textContent = summary.valid_rows;
+    $('stat-total').textContent =
+      'dari ' + summary.total_rows + ' baris, ' +
+      summary.invalid_rows + ' tidak valid';
+    $('stat-safe').textContent = summary.safe_count;
+    $('stat-target').textContent =
+      'target margin ' + formatPercent(summary.target_margin_pct);
+    $('stat-below-target').textContent = summary.below_target_count;
+    $('stat-below-floor').textContent = summary.below_floor_count;
+
+    var deltaClass = summary.stock_value_delta < 0 ? ' neg' : '';
+    var stockDeltaSign = summary.stock_delta > 0 ? '+' : '';
+    $('mini-summary').innerHTML = [
+      miniRow('Stok total', formatNumber(summary.total_stock_before) + ' ke ' +
+        formatNumber(summary.total_stock_after) + ' (' + stockDeltaSign +
+        formatNumber(summary.stock_delta) + ')', ''),
+      miniRow('Nilai stok', formatRupiah(summary.stock_value_before) + ' ke ' +
+        formatRupiah(summary.stock_value_after), deltaClass),
+      miniRow('Potensi laba bila stok terjual',
+        formatRupiah(summary.potential_profit_after), ''),
+      miniRow('Rata-rata perubahan harga',
+        summary.average_price_change_pct === null
+          ? '-'
+          : formatDecimal(summary.average_price_change_pct) + '%', ''),
+      miniRow('Harga naik / turun',
+        summary.price_up_count + ' naik, ' + summary.price_down_count +
+        ' turun, ' + summary.price_same_count + ' tetap', '')
+    ].join('');
+
+    var warningsNode = $('warnings');
+    if (result.warnings.length === 0) {
+      warningsNode.innerHTML =
+        '<div class="empty">Tidak ada peringatan. Semua baris lolos pemeriksaan.</div>';
+    } else {
+      warningsNode.innerHTML = result.warnings.map(function (item, index) {
+        var dotClass = index === 0 ? 'bad' : 'warn';
+        return '<div class="list-item" style="animation-delay:' +
+          (index * 60) + 'ms"><span class="dot ' + dotClass +
+          '"></span><span>' + escapeHtml(item) + '</span></div>';
+      }).join('');
+    }
+
+    var recNode = $('recommendations');
+    recNode.innerHTML = result.recommendations.map(function (item, index) {
+      return '<div class="list-item" style="animation-delay:' +
+        (index * 60) + 'ms"><span class="dot ok"></span><span>' +
+        escapeHtml(item) + '</span></div>';
+    }).join('');
+  }
+
+  function miniRow(key, value, extraClass) {
+    return '<div class="mini-row"><span class="k">' + escapeHtml(key) +
+      '</span><span class="v' + (extraClass || '') + '">' +
+      escapeHtml(value) + '</span></div>';
+  }
+
+  function renderRows(result) {
+    var body = $('rows-body');
+    $('rows-badge').textContent = result.rows.length + ' baris';
+
+    if (result.rows.length === 0) {
+      body.innerHTML = '<tr><td colspan="12" class="empty">Belum ada baris valid.</td></tr>';
+    } else {
+      body.innerHTML = result.rows.map(function (row) {
+        var pillClass = statusClass(row.status);
+        return '<tr>' +
+          '<td class="sku">' + escapeHtml(row.sku) + '</td>' +
+          '<td>' + escapeHtml(row.name || '-') + '</td>' +
+          '<td class="num">' + formatRupiah(row.price) + '</td>' +
+          '<td class="num">' + formatRupiah(row.new_price) + '</td>' +
+          '<td class="num">' + formatNumber(row.stock) + '</td>' +
+          '<td class="num">' + formatNumber(row.new_stock) + '</td>' +
+          '<td class="num">' + formatRupiah(row.break_even_price) + '</td>' +
+          '<td class="num">' + formatRupiah(row.target_margin_price) + '</td>' +
+          '<td class="num">' + formatPercent(row.margin_pct) + '</td>' +
+          '<td class="num">' + formatRupiah(row.profit_per_unit) + '</td>' +
+          '<td><span class="pill ' + pillClass + '">' +
+            escapeHtml(row.status_label) + '</span></td>' +
+          '<td class="cell-note">' +
+            escapeHtml(row.notes.join(' ') || '-') + '</td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    var invalidWrap = $('invalid-wrap');
+    var invalidBody = $('invalid-body');
+    if (result.invalid_rows.length === 0) {
+      invalidWrap.hidden = true;
+      invalidBody.innerHTML = '';
+    } else {
+      invalidWrap.hidden = false;
+      invalidBody.innerHTML = result.invalid_rows.map(function (item) {
+        return '<tr>' +
+          '<td class="num">' + escapeHtml(item.line === null ? '-' : item.line) + '</td>' +
+          '<td class="sku">' + escapeHtml(item.sku) + '</td>' +
+          '<td>' + escapeHtml(item.message) + '</td>' +
+          '</tr>';
+      }).join('');
+    }
+  }
+
+  async function runAnalysis() {
+    var button = $('analyze-btn');
+    button.disabled = true;
+    try {
+      var response = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(readForm())
+      });
+      var body = await response.json();
+      if (!response.ok) throw new Error(body.error || 'Perhitungan gagal.');
+      state.result = body;
+      renderSummary(body);
+      renderRows(body);
+    } catch (error) {
+      showToast(error.message || 'Perhitungan gagal.');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function downloadCsv() {
+    var button = $('csv-btn');
+    button.disabled = true;
+    try {
+      var response = await fetch('/api/export', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(readForm())
+      });
+      if (!response.ok) {
+        var body = await response.json();
+        throw new Error(body.error || 'Ekspor CSV gagal.');
+      }
+      var blob = await response.blob();
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'pembuat-ekspor-update-massal-' +
+        new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV diunduh.');
+    } catch (error) {
+      showToast(error.message || 'Ekspor CSV gagal.');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function loadExample() {
+    try {
+      var response = await fetch('/api/example');
+      if (!response.ok) throw new Error('offline');
+      state.example = await response.json();
+    } catch (error) {
+      state.example = FALLBACK_EXAMPLE;
+    }
+    fillForm(state.example);
+    await runAnalysis();
+  }
+
+  function bindEvents() {
+    $('theme-btn').addEventListener('click', function () {
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+
+    $('form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      runAnalysis();
+    });
+
+    $('example-btn').addEventListener('click', function () {
+      fillForm(state.example || FALLBACK_EXAMPLE);
+      $('only_safe').checked = false;
+      runAnalysis();
+      showToast('Contoh dimuat.');
+    });
+
+    $('csv-btn').addEventListener('click', downloadCsv);
+  }
+
+  bindEvents();
+  loadExample();
+})();
+</script>
+</body>
+</html>
