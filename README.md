@@ -99,6 +99,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 91 | [91-pemeriksa-kesiapan-tutup-toko](91-pemeriksa-kesiapan-tutup-toko/) | Extension | Manifest V3 | Check temporary store closure readiness, lost profit, saved cost, recovery target, and action timeline |
 | 92 | [92-pembuat-ekspor-update-massal](92-pembuat-ekspor-update-massal/) | Web | Node.js + Express | Build bulk price and stock update CSV with SKU validation, break-even price, margin guard, and safe-only export |
 | 94 | [94-kalkulator-prioritas-restock](94-kalkulator-prioritas-restock/) | CLI | Go | Allocate limited restock budget across SKUs by stock need, margin, and capital turnover |
+| 95 | [95-kalkulator-dampak-kenaikan-hpp](95-kalkulator-dampak-kenaikan-hpp/) | CLI | Rust | Calculate margin impact of HPP and cost increases, price targets, and absorption scenarios |
 
 ## Checks
 

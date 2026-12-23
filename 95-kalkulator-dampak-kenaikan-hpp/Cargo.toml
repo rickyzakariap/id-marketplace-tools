@@ -1,0 +1,6 @@
+[package]
+name = "kalkulator-dampak-kenaikan-hpp"
+version = "0.1.0"
+edition = "2021"
+description = "Cost increase impact calculator for Indonesian marketplace sellers"
+license = "MIT"
