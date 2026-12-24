@@ -100,6 +100,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 92 | [92-pembuat-ekspor-update-massal](92-pembuat-ekspor-update-massal/) | Web | Node.js + Express | Build bulk price and stock update CSV with SKU validation, break-even price, margin guard, and safe-only export |
 | 94 | [94-kalkulator-prioritas-restock](94-kalkulator-prioritas-restock/) | CLI | Go | Allocate limited restock budget across SKUs by stock need, margin, and capital turnover |
 | 95 | [95-kalkulator-dampak-kenaikan-hpp](95-kalkulator-dampak-kenaikan-hpp/) | CLI | Rust | Calculate margin impact of HPP and cost increases, price targets, and absorption scenarios |
+| 96 | [96-kalkulator-biaya-label](96-kalkulator-biaya-label/) | CLI | Python | Compare thermal label printer vs A4 sticker sheets: cost per label, monthly savings, break-even volume, and payback |
 
 ## Checks
 
