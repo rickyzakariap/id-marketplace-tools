@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Pemeriksa Setoran Konsinyasi",
+  "version": "1.0.0",
+  "description": "Audit setoran barang titip jual: cek selisih uang, stok, rusak, dan tempo setor.",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Pemeriksa Setoran Konsinyasi"
+  }
+}
