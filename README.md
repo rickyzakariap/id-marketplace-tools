@@ -101,6 +101,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 94 | [94-kalkulator-prioritas-restock](94-kalkulator-prioritas-restock/) | CLI | Go | Allocate limited restock budget across SKUs by stock need, margin, and capital turnover |
 | 95 | [95-kalkulator-dampak-kenaikan-hpp](95-kalkulator-dampak-kenaikan-hpp/) | CLI | Rust | Calculate margin impact of HPP and cost increases, price targets, and absorption scenarios |
 | 96 | [96-kalkulator-biaya-label](96-kalkulator-biaya-label/) | CLI | Python | Compare thermal label printer vs A4 sticker sheets: cost per label, monthly savings, break-even volume, and payback |
+| 97 | [97-pemeriksa-setoran-konsinyasi](97-pemeriksa-setoran-konsinyasi/) | Extension | Manifest V3 | Audit consignment settlement: compare net proceeds, cash received, unit accountability, damage loss, and payment aging |
 
 ## Checks
 

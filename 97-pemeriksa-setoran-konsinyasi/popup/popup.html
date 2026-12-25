@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pemeriksa Setoran Konsinyasi</title>
+  <script src="theme.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      --bg: #ffffff;
+      --surface: #f7f7f6;
+      --surface-2: #f1f1f0;
+      --surface-3: #ecebe7;
+      --elev: #ffffff;
+
+      --ink: #17181a;
+      --ink-2: #3c3b37;
+      --ink-3: #5c5b56;
+      --ink-4: #6f6e68;
+      --ink-5: #85847e;
+      --ink-rgb: 23, 24, 26;
+
+      --wash: rgba(23, 24, 26, 0.06);
+      --wash-hover: rgba(23, 24, 26, 0.09);
+      --rule: rgba(23, 24, 26, 0.16);
+      --line: rgba(23, 24, 26, 0.08);
+
+      --signal: #2231dd;
+      --ember: #b8431c;
+      --ok: #15803d;
+      --on-slab: #ffffff;
+      --slab: var(--ink);
+
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+
+      --font-head: "Google Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-pop: cubic-bezier(0.3, 1.12, 0.4, 1);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+
+      --bg: #000000;
+      --surface: #0f0f0f;
+      --surface-2: #181818;
+      --surface-3: #202020;
+      --elev: #202020;
+
+      --ink: #ffffff;
+      --ink-2: #b4b4b4;
+      --ink-3: #9a9a9a;
+      --ink-4: #828282;
+      --ink-5: #6b6b6b;
+      --ink-rgb: 255, 255, 255;
+
+      --wash: rgba(255, 255, 255, 0.06);
+      --wash-hover: rgba(255, 255, 255, 0.1);
+      --rule: rgba(255, 255, 255, 0.14);
+      --line: rgba(255, 255, 255, 0.08);
+
+      --signal: #3aa9ff;
+      --ember: #ff7a4d;
+      --ok: #34d17a;
+      --on-slab: #000000;
+      --slab: var(--ink);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 420px;
+      min-height: 560px;
+      max-height: 600px;
+      margin: 0;
+      overflow-y: auto;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 14px/1.5 var(--font-ui);
+      scrollbar-width: thin;
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+
+    button,
+    input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px rgba(var(--ink-rgb), 0.35);
+    }
+
+    .app {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .app > * {
+      animation: rise 0.55s var(--ease-out) both;
+    }
+
+    .app > *:nth-child(2) { animation-delay: 40ms; }
+    .app > *:nth-child(3) { animation-delay: 80ms; }
+    .app > *:nth-child(4) { animation-delay: 120ms; }
+    .app > *:nth-child(5) { animation-delay: 160ms; }
+    .app > *:nth-child(6) { animation-delay: 200ms; }
+    .app > *:nth-child(7) { animation-delay: 240ms; }
+    .app > *:nth-child(8) { animation-delay: 280ms; }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand__mark {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--slab);
+      color: var(--on-slab);
+      font: 500 10px var(--font-mono);
+      letter-spacing: 0.04em;
+    }
+
+    .brand h1 {
+      font: 500 17px/1.2 var(--font-head);
+      letter-spacing: -0.02em;
+    }
+
+    .brand__sub {
+      margin-top: 2px;
+      color: var(--ink-4);
+      font-size: 12.5px;
+    }
+
+    .theme-toggle {
+      flex: none;
+      height: 32px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--wash);
+      color: var(--ink-2);
+      font: 500 14px var(--font-ui);
+      transition: background 140ms, transform 140ms var(--ease-pop);
+    }
+
+    .theme-toggle:hover {
+      background: var(--wash-hover);
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.96);
+    }
+
+    .verdict {
+      padding: 13px 15px;
+      border-left: 3px solid var(--signal);
+      border-radius: 20px;
+      background: var(--wash);
+    }
+
+    .verdict--ok { border-left-color: var(--ok); }
+    .verdict--ember { border-left-color: var(--ember); }
+    .verdict--signal { border-left-color: var(--signal); }
+
+    .verdict__label {
+      color: var(--ink-4);
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .verdict__value {
+      margin-top: 4px;
+      font: 500 24px/1.15 var(--font-head);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .verdict__note {
+      margin-top: 5px;
+      color: var(--ink-3);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat {
+      padding: 10px 11px;
+      border-radius: 20px;
+      background: var(--wash);
+    }
+
+    .stat__label {
+      color: var(--ink-4);
+      font-size: 12.5px;
+    }
+
+    .stat__value {
+      margin-top: 3px;
+      font: 500 17px/1.2 var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .stat__value--ember { color: var(--ember); }
+    .stat__value--signal { color: var(--signal); }
+    .stat__value--ok { color: var(--ok); }
+
+    .panel {
+      padding: 14px;
+      border-radius: 28px;
+      background: var(--elev);
+      box-shadow: var(--shadow);
+    }
+
+    .panel__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .panel h2 {
+      font: 500 17px/1.25 var(--font-head);
+      letter-spacing: -0.02em;
+    }
+
+    .panel__meta {
+      color: var(--ink-4);
+      font-size: 12.5px;
+      text-align: right;
+    }
+
+    .panel__meta--ember {
+      color: var(--ember);
+    }
+
+    .field {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 9px;
+    }
+
+    .field label {
+      color: var(--ink-4);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .field--wide {
+      grid-column: 1 / -1;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 8px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--wash);
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    input::placeholder {
+      color: var(--ink-5);
+    }
+
+    .button {
+      height: 40px;
+      padding: 0 15px;
+      border: 0;
+      border-radius: 999px;
+      font: 500 13px var(--font-ui);
+      transition: background 140ms, transform 140ms var(--ease-pop);
+    }
+
+    .button:active {
+      transform: scale(0.96);
+    }
+
+    .button--primary {
+      width: 100%;
+      background: var(--slab);
+      color: var(--on-slab);
+    }
+
+    .button--ghost {
+      height: 34px;
+      background: var(--wash);
+      color: var(--ink-2);
+      font-size: 13px;
+    }
+
+    .button--ghost:hover {
+      background: var(--wash-hover);
+    }
+
+    .button--danger {
+      color: var(--ember);
+    }
+
+    .metrics {
+      display: grid;
+    }
+
+    .metric {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .metric:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .metric__label {
+      color: var(--ink-3);
+      font-size: 13px;
+    }
+
+    .metric__value {
+      font: 500 13.5px/1.4 var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .metric--net {
+      padding-top: 10px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .metric--net .metric__value {
+      font-size: 15px;
+      color: var(--ember);
+    }
+
+    .metric--net.metric--ok .metric__value {
+      color: var(--ok);
+    }
+
+    .status-note {
+      margin-top: 7px;
+      color: var(--ink-3);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .status-note--error {
+      color: var(--ember);
+    }
+
+    .findings {
+      display: grid;
+      gap: 8px;
+    }
+
+    .finding {
+      padding: 11px 12px;
+      border-radius: 20px;
+      background: var(--wash);
+    }
+
+    .finding__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .finding__label {
+      font: 500 13.5px/1.35 var(--font-head);
+      letter-spacing: -0.01em;
+    }
+
+    .finding__note {
+      margin-top: 4px;
+      color: var(--ink-3);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      flex: none;
+      height: 23px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      font: 500 12px var(--font-ui);
+    }
+
+    .pill--high { color: var(--ember); }
+    .pill--medium { color: var(--signal); }
+    .pill--low { color: var(--ink-3); }
+
+    .actions {
+      display: grid;
+      gap: 8px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      counter-reset: action;
+    }
+
+    .actions li {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: 8px;
+      align-items: baseline;
+      padding: 10px 12px;
+      border-radius: 20px;
+      background: var(--wash);
+      color: var(--ink-3);
+      font-size: 12.5px;
+      line-height: 1.5;
+      counter-increment: action;
+    }
+
+    .actions li::before {
+      content: counter(action);
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--slab);
+      color: var(--on-slab);
+      font: 500 11px var(--font-mono);
+    }
+
+    .details {
+      padding: 0;
+    }
+
+    .details summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 15px;
+      border-radius: 20px;
+      background: var(--wash);
+      color: var(--ink-2);
+      font: 500 14px var(--font-ui);
+      list-style: none;
+    }
+
+    .details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .details summary::after {
+      content: "Buka";
+      color: var(--ink-4);
+      font-size: 12.5px;
+      font-weight: 400;
+    }
+
+    .details[open] summary {
+      border-radius: 20px 20px 12px 12px;
+    }
+
+    .details[open] summary::after {
+      content: "Tutup";
+    }
+
+    .details__body {
+      display: grid;
+      gap: 8px;
+      padding: 12px 2px 2px;
+    }
+
+    .footer {
+      display: grid;
+      gap: 10px;
+    }
+
+    .footer__actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .footer__actions .button--danger {
+      grid-column: 1 / -1;
+    }
+
+    .caption {
+      color: var(--ink-4);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .guide {
+      display: grid;
+      gap: 6px;
+      color: var(--ink-3);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .guide strong {
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+
+    [hidden] {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">SK</span>
+        <div>
+          <h1>Setoran Konsinyasi</h1>
+          <p class="brand__sub">Audit uang dan stok barang titip jual</p>
+        </div>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" type="button"
+        aria-label="Ganti tema">Gelap</button>
+    </header>
+
+    <section id="verdict" class="verdict verdict--signal" aria-live="polite">
+      <p id="verdict-label" class="verdict__label">Status audit</p>
+      <p id="verdict-title" class="verdict__value">-</p>
+      <p id="verdict-note" class="verdict__note">Isi tanggal titip dan angka setoran.</p>
+    </section>
+
+    <section class="stats" aria-label="Ringkasan risiko">
+      <div class="stat">
+        <p class="stat__label">Total berisiko</p>
+        <p id="stat-exposure" class="stat__value">-</p>
+      </div>
+      <div class="stat">
+        <p class="stat__label">Unit belum jelas</p>
+        <p id="stat-unaccounted" class="stat__value">-</p>
+      </div>
+      <div class="stat">
+        <p class="stat__label">Lewat tempo (hari)</p>
+        <p id="stat-overdue" class="stat__value">-</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="note-heading">
+      <div class="panel__head">
+        <h2 id="note-heading">Catatan konsinyasi</h2>
+        <span class="panel__meta">Mata uang Rupiah</span>
+      </div>
+      <div class="field-grid">
+        <div class="field field--wide">
+          <label for="partner-name">Nama mitra atau kedai</label>
+          <input id="partner-name" type="text" maxlength="80"
+            placeholder="Contoh: Kedai Kopi Nusantara" autocomplete="off">
+        </div>
+        <div class="field field--wide">
+          <label for="item-name">Nama barang</label>
+          <input id="item-name" type="text" maxlength="80"
+            placeholder="Contoh: Sirup Gula Aren 500 ml" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="drop-date">Tanggal titip</label>
+          <input id="drop-date" type="date">
+        </div>
+        <div class="field">
+          <label for="term-days">Tempo setor (hari)</label>
+          <input id="term-days" type="number" min="0" max="180" step="1"
+            inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="units-dropped">Unit dititipkan</label>
+          <input id="units-dropped" type="number" min="1" max="1000000" step="1"
+            inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="consignment-price">Harga titip per unit (Rp)</label>
+          <input id="consignment-price" type="number" min="1" max="1000000000"
+            step="1000" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="commission-pct">Komisi mitra (%)</label>
+          <input id="commission-pct" type="number" min="0" max="100" step="0.5"
+            inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="unit-cost">HPP per unit (Rp)</label>
+          <input id="unit-cost" type="number" min="0" max="1000000000"
+            step="500" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="units-sold">Unit terjual</label>
+          <input id="units-sold" type="number" min="0" max="1000000" step="1"
+            inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="units-returned">Unit kembali utuh</label>
+          <input id="units-returned" type="number" min="0" max="1000000" step="1"
+            inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="units-damaged">Unit rusak atau hilang</label>
+          <input id="units-damaged" type="number" min="0" max="1000000" step="1"
+            inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="cash-received">Uang disetor (Rp)</label>
+          <input id="cash-received" type="number" min="0" max="1000000000000"
+            step="1000" inputmode="numeric">
+        </div>
+      </div>
+      <button id="check-button" class="button button--primary"
+        type="button">Periksa dan simpan</button>
+      <p id="input-note" class="status-note" role="status" hidden></p>
+    </section>
+
+    <section class="panel" aria-labelledby="result-heading">
+      <div class="panel__head">
+        <h2 id="result-heading">Hasil setoran</h2>
+        <span id="result-meta" class="panel__meta">Belum dihitung</span>
+      </div>
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric__label">Penjualan kotor</span>
+          <span id="res-gross" class="metric__value">-</span>
+        </div>
+        <div class="metric">
+          <span class="metric__label">Komisi mitra</span>
+          <span id="res-commission" class="metric__value">-</span>
+        </div>
+        <div class="metric">
+          <span class="metric__label">Hak bersih seller</span>
+          <span id="res-expected" class="metric__value">-</span>
+        </div>
+        <div class="metric">
+          <span class="metric__label">Uang disetor</span>
+          <span id="res-cash" class="metric__value">-</span>
+        </div>
+        <div id="res-shortfall-row" class="metric metric--net">
+          <span class="metric__label">Selisih (hak - terima)</span>
+          <span id="res-shortfall" class="metric__value">-</span>
+        </div>
+        <div class="metric">
+          <span class="metric__label">Total berisiko</span>
+          <span id="res-exposure" class="metric__value">-</span>
+        </div>
+        <div class="metric">
+          <span class="metric__label">Jatuh tempo</span>
+          <span id="res-due" class="metric__value">-</span>
+        </div>
+        <div class="metric">
+          <span class="metric__label">Status tempo</span>
+          <span id="res-payment" class="metric__value">-</span>
+        </div>
+        <div class="metric">
+          <span class="metric__label">Hari sejak titip</span>
+          <span id="res-days" class="metric__value">-</span>
+        </div>
+      </div>
+      <p id="result-note" class="status-note" hidden></p>
+    </section>
+
+    <section class="panel" aria-labelledby="finding-heading">
+      <div class="panel__head">
+        <h2 id="finding-heading">Temuan</h2>
+        <span id="finding-meta" class="panel__meta">Belum diperiksa</span>
+      </div>
+      <div id="finding-list" class="findings"></div>
+    </section>
+
+    <details class="details">
+      <summary>Tindak lanjut</summary>
+      <div class="details__body">
+        <ol id="action-list" class="actions"></ol>
+        <p id="action-empty" class="status-note"></p>
+      </div>
+    </details>
+
+    <details class="details">
+      <summary>Panduan singkat</summary>
+      <div class="details__body">
+        <div class="guide">
+          <p><strong>Harga titip.</strong> Harga jual yang disepakati saat barang
+            dititipkan. Penjualan kotor adalah unit terjual dikali harga titip.</p>
+          <p><strong>Hak bersih.</strong> Penjualan kotor setelah dipotong komisi mitra.
+            Uang yang seharusnya disetor mitra ke seller adalah hak bersih ini.</p>
+          <p><strong>Selisih.</strong> Hak bersih dikurangi uang yang benar-benar
+            disetor. Nilai positif berarti mitra masih kurang bayar.</p>
+          <p><strong>Total berisiko.</strong> Kekurangan setor ditambah nilai HPP barang
+            rusak dan unit yang belum tercatat terjual, kembali, atau rusak.</p>
+          <p><strong>Data lokal.</strong> Catatan disimpan di browser ini saja dan tidak
+            dikirim ke server.</p>
+        </div>
+      </div>
+    </details>
+
+    <footer class="footer">
+      <div class="footer__actions">
+        <button id="sample-button" class="button button--ghost" type="button">Muat contoh</button>
+        <button id="export-button" class="button button--ghost" type="button">Ekspor CSV</button>
+        <button id="clear-button" class="button button--ghost button--danger"
+          type="button">Hapus hasil</button>
+      </div>
+      <p class="caption">Catatan disimpan di chrome.storage.local pada browser ini.
+        Preferensi tema disimpan di localStorage. Extension tidak membuka seller center
+        marketplace dan tidak mengirim data ke mana pun.</p>
+    </footer>
+  </main>
+
+  <script src="../lib/consignment.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
