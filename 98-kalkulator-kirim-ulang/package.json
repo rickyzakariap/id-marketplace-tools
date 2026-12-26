@@ -1,0 +1,14 @@
+{
+  "name": "kalkulator-kirim-ulang",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hitung keputusan kirim ulang paket gagal antar dibanding refund",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
