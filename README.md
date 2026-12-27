@@ -103,6 +103,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 96 | [96-kalkulator-biaya-label](96-kalkulator-biaya-label/) | CLI | Python | Compare thermal label printer vs A4 sticker sheets: cost per label, monthly savings, break-even volume, and payback |
 | 97 | [97-pemeriksa-setoran-konsinyasi](97-pemeriksa-setoran-konsinyasi/) | Extension | Manifest V3 | Audit consignment settlement: compare net proceeds, cash received, unit accountability, damage loss, and payment aging |
 | 98 | [98-kalkulator-kirim-ulang](98-kalkulator-kirim-ulang/) | Web | Node.js + Express | Calculate reship vs refund for failed deliveries: sunk cost, expected profit, break-even success rate, buyer fee, and scenarios |
+| 99 | [99-kalkulator-negosiasi-supplier](99-kalkulator-negosiasi-supplier/) | CLI | Go | Compare supplier price and MOQ offers against current terms: margin, extra capital, monthly benefit, capital cost, and verdict |
 
 ## Checks
 
