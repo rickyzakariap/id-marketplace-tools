@@ -1,0 +1,6 @@
+[package]
+name = "kalkulator-target-rating"
+version = "0.1.0"
+edition = "2021"
+description = "Store rating target calculator for Indonesian marketplace sellers"
+license = "MIT"
