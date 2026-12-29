@@ -105,6 +105,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 98 | [98-kalkulator-kirim-ulang](98-kalkulator-kirim-ulang/) | Web | Node.js + Express | Calculate reship vs refund for failed deliveries: sunk cost, expected profit, break-even success rate, buyer fee, and scenarios |
 | 99 | [99-kalkulator-negosiasi-supplier](99-kalkulator-negosiasi-supplier/) | CLI | Go | Compare supplier price and MOQ offers against current terms: margin, extra capital, monthly benefit, capital cost, and verdict |
 | 100 | [100-kalkulator-target-rating](100-kalkulator-target-rating/) | CLI | Rust | Plan reviews needed for a store rating target with follow-up cost, time, and 1-star buffer |
+| 100 | [100-kalkulator-gabung-paket](100-kalkulator-gabung-paket/) | CLI | Python | Calculate net savings from combining multiple orders into one shipment after packaging, handling, and risk reserve |
 
 ## Checks
 
