@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Pemeriksa Harga Coret",
+  "version": "1.0.0",
+  "description": "Periksa kewajaran harga coret, diskon yang diklaim, dan margin bersih sebelum pasang promo.",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Pemeriksa Harga Coret"
+  }
+}
