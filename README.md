@@ -106,6 +106,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 99 | [99-kalkulator-negosiasi-supplier](99-kalkulator-negosiasi-supplier/) | CLI | Go | Compare supplier price and MOQ offers against current terms: margin, extra capital, monthly benefit, capital cost, and verdict |
 | 100 | [100-kalkulator-target-rating](100-kalkulator-target-rating/) | CLI | Rust | Plan reviews needed for a store rating target with follow-up cost, time, and 1-star buffer |
 | 100 | [100-kalkulator-gabung-paket](100-kalkulator-gabung-paket/) | CLI | Python | Calculate net savings from combining multiple orders into one shipment after packaging, handling, and risk reserve |
+| 100 | [100-pemeriksa-harga-coret](100-pemeriksa-harga-coret/) | Extension | Manifest V3 | Audit strikethrough price and discount claims against 30-day low, margin, break-even, and target price |
 
 ## Checks
 
