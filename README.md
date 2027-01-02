@@ -108,6 +108,7 @@ Tools for Indonesian marketplace sellers. Automated project builder powered by c
 | 100 | [100-kalkulator-gabung-paket](100-kalkulator-gabung-paket/) | CLI | Python | Calculate net savings from combining multiple orders into one shipment after packaging, handling, and risk reserve |
 | 100 | [100-pemeriksa-harga-coret](100-pemeriksa-harga-coret/) | Extension | Manifest V3 | Audit strikethrough price and discount claims against 30-day low, margin, break-even, and target price |
 | 100 | [100-kalkulator-refund-sebagian](100-kalkulator-refund-sebagian/) | Web | Node.js + Express | Compare partial refund vs full return: net profit, break-even refund limit, and scenarios |
+| 101 | [101-kalkulator-target-traffic](101-kalkulator-target-traffic/) | CLI | Rust | Calculate traffic or conversion needed for a monthly revenue target with ad cost limit and scenarios |
 
 ## Checks
 
