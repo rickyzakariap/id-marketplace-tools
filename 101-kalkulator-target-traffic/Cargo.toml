@@ -1,0 +1,6 @@
+[package]
+name = "kalkulator-target-traffic"
+version = "0.1.0"
+edition = "2021"
+description = "Traffic and conversion target calculator for Indonesian marketplace sellers"
+license = "MIT"
